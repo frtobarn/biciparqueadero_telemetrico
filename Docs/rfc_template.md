@@ -1,7 +1,11 @@
 # Título (lee el source code del markdown para ver los comentarios)
 Telemetría de Biciparqueaderos
 Autores:
- - @githubusername
+ - @D1010A1011
+ - @frtobarn
+ - @mattsar
+ - @Riam14
+ - @sebas2404
 
 ## 1 TL;DR
 
