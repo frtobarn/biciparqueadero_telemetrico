@@ -1,5 +1,5 @@
-# Título (lee el source code del markdown para ver los comentarios)
-Telemetría de Biciparqueaderos
+# Telemetría de Bici-parqueaderos 
+
 Autores:
  - @D1010A1011
  - @frtobarn
