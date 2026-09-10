@@ -10,7 +10,7 @@ párrafo corto que explica qué estas proponiendo
 -->
 
 ## 2 Motivación
-
+Nos motiva eliminar el caos y el tiempo perdido por los biciusarios al buscar parqueadero en la universidad. Desarrollamos una red IoT con Edge Computing que detecta la disponibilidad real de cupos, procesando el video localmente para proteger la privacidad (cero transmisión de imágenes). El valor es triple: le entregamos al estudiante un mapa interactivo en su celular para ir "a la fija" y evitar llegadas tarde, filtramos las falsas ocupaciones ("estados fantasma"), y generamos datos históricos para la universidad; todo esto aplicando arquitectura de software robusta a un problema sociotécnico del día a día.
 <!--
 ¿qué motiva esta decisión y por qué es importante?
 el propósito de esta sección es articular de una manera sencilla el valor de la decision que vamos a tomar
