@@ -17,7 +17,29 @@ el propósito de esta sección es articular de una manera sencilla el valor de l
 -->
 
 ## 3 Propuesta de implementación
+Propuesta de Implementación: "Asistente Inteligente de Parqueo Campus UNAL"
+El sistema funciona conectando tres partes clave: la información que capturan los sensores en los parqueaderos, los horarios de los estudiantes y un mapa del campus.
 
+¿Cómo funciona el proceso paso a paso?
+Lectura de Ocupación en Tiempo Real:
+
+Los sensores instalados en los biciparqueaderos detectan constantemente cuándo entra o sale una bicicleta y actualizan la cantidad de puestos libres en el sistema.
+
+Cálculo de la Mejor Opción:
+
+Unos 15 minutos antes de que empiece tu clase, o cuando abras la aplicación en tu celular, el sistema hace tres cosas al instante:
+
+Revisa en qué edificio tienes la siguiente clase.
+
+Busca los parqueaderos que sí tienen cupos disponibles.
+
+Mide cuál de esos parqueaderos con espacio te queda más cerca caminando de tu salón.
+
+Recomendación Directa:
+
+La app te muestra una notificación sencilla:
+
+"Tu clase es en el Edificio 401 (Ingeniería). Te recomendamos parqueado en Biología (a 2 minutos a pie, 4 cupos disponibles)
 <!--
 Este es el núcleo de tu propuesta, y su proposito es ayudarte a pensar en la solución. Esto debe ser un wireframe, no un documento perfecto con todos los detalles.
 
