@@ -5,6 +5,7 @@ Autores:
  - @frtobarn
  - @mattsar
  - @Riam14
+ - @sebas2404
 
 ## 1 TL;DR
 
