@@ -1,7 +1,10 @@
 # Título (lee el source code del markdown para ver los comentarios)
 
 Autores:
- - @githubusername
+ - @D1010A1011
+ - @frtobarn
+ - @mattsar
+ - @Riam14
 
 ## 1 TL;DR
 
