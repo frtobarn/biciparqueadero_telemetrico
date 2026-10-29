@@ -13,7 +13,7 @@ HOW TO USE THIS TEMPLATE
    reference before you start.
 -->
 
-# [REQ-2] — [Short Requirement Title]
+# [REQ-02] — [Short Requirement Title]
 
 | | |
 |---|---|
