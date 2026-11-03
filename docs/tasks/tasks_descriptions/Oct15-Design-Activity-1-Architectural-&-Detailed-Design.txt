@@ -1,0 +1,219 @@
+[ISI_2026-II] - Diseño - Actividad 1 (2026-10-15)
+Ingeniería de Software I, 2026-II
+
+Universidad Nacional de Colombia — Sede Bogotá
+
+Docente: Alejandro Pulido
+
+
+========================================================
+
+Actividad de Diseño 1 — Diseño Arquitectónico y Detallado
+
+1. Objetivo
+
+    El objetivo de esta actividad es transformar los requisitos que su equipo ya ha producido 
+    en la estructura arquitectónica de su sistema de software y el diseño interno de sus componentes 
+    más importantes, en una forma lo suficientemente clara para guiar la implementación.
+
+    Esto no es contenido nuevo. Extiende el trabajo que ya comenzaron en clase: su 
+    
+        - Hipótesis Arquitectónica v0.1 (Clase 11) y su 
+        - Diseño Detallado v0.1 (Clase 12). 
+        
+    En clase trabajaron en un requisito y un componente. 
+    
+        Aquí extienden ese trabajo al alcance funcional principal de todo su sistema, 
+        con mínimos que lo mantengan delimitado.
+
+    El objetivo no es producir diagramas. 
+        
+        Es tomar, representar y justificar decisiones de diseño derivadas de sus requisitos, 
+        restricciones y atributos de calidad. 
+        El razonamiento de ingeniería importa más que la complejidad de los diagramas.
+
+    Materiales de referencia:
+
+        - Plantilla: 
+        
+            + Design_Deliverable_1_Template.md
+            + Ejemplo resuelto (Sistema de Entrega de Comida): Design_Deliverable_1_Example.md
+            + Sus requisitos: 
+                docs/requirements/REQ-XX.md y su 
+            + Tabla de Requisitos del Proyecto
+
+    (La plantilla llama a este documento "Entregable 1". Es el entregable de esta actividad).
+
+2. Actividades
+
+    - Como equipo, tomen su 
+    
+        + Hipótesis Arquitectónica v0.1 y su 
+        + Diseño Detallado v0.1 
+        
+        como punto de partida. No reinicien desde cero.
+
+    - Copien 
+    
+        + Design_Deliverable_1_Template.md y renombre su copia a 
+        + => 01_Architectural_and_Detailed_Design.md.
+
+    - Completen cada sección de la plantilla. Contenido mínimo:
+
+        + Factores de diseño: 
+            
+            los requisitos, 
+            restricciones y 
+            reglas de negocio que más dan forma a la estructura.
+
+        + Diagrama de componentes arquitectónicos que cubra el alcance funcional principal de su sistema: 
+        
+            componentes, 
+            responsabilidades, 
+            límite del sistema, 
+            actores o sistemas externos, 
+            dependencias, y 
+            principales capacidades provistas y requeridas.
+        
+        + Tabla de responsabilidades y trazabilidad de requisitos a componentes.
+        + Diagramas de clases de al menos dos componentes, con 
+        
+            - atributos y tipos, 
+            - operaciones y firmas, 
+            - relaciones, 
+            - multiplicidad y 
+            - visibilidad. 
+            
+            Usen asociación, composición y generalización solo cuando su significado esté justificado.
+        
+        + Comportamiento de una operación clave 
+        
+            (pseudocódigo, incluyendo un flujo no feliz).
+
+        + Evaluación de calidad: 
+        
+            - cohesión, 
+            - acoplamiento y 
+            - ocultamiento de información, con al menos un hallazgo real en su propio diseño.
+        
+        + Dos decisiones justificadas: 
+        
+            - una arquitectónica y 
+            - una de diseño detallado, cada una con 
+            
+                + contexto, 
+                + decisión, 
+                + justificación y 
+                + compromiso (trade-off).
+
+        + ADR: 
+        
+            - Al menos una de esas dos decisiones también registrada como un ADR (Plantilla_ADR_Nygard) en docs/decisions/.
+
+    - Revisen el ejemplo resuelto como referencia para el tono y el nivel de detalle; 
+    
+        no copien su contenido, es un ejemplo resuelto, no un atajo.
+
+    - Realicen una autoauditoría de su documento final contra la Lista de Verificación de Consistencia en la Sección 8 de la plantilla antes de entregarlo.
+
+3. Consideraciones
+
+    - Su propio proyecto: 
+        
+        + Cada diagrama, componente, clase y operación debe pertenecer al proyecto real de su equipo. 
+        + Los ejemplos genéricos (comercio electrónico, entrega de comida, banca, biblioteca) utilizados en clase 
+            y en el ejemplo resuelto son solo referencias y no pueden entregarse como artefactos del proyecto.
+
+    - Evidencia, no invención: 
+    
+        + Construyan el diseño a partir de los requisitos que ya tienen. 
+        + Donde algo no aplique, escriban "N/A" con una razón. 
+        + Donde algo sea desconocido, usen un supuesto o una pregunta abierta en lugar de adivinar.
+
+    - Trazabilidad: 
+    
+        + Los elementos de diseño importantes deben trazarse a 
+        
+            - requisitos, 
+            - casos de uso, 
+            - reglas de negocio, 
+            - restricciones o atributos de calidad. 
+            
+        + Deben ser capaces de responder: ¿por qué existe este elemento?
+
+    - Diseño antes de representación: 
+    
+        + Decisión de diseño → modelo → notación → diagrama. 
+        + Un diagrama UML técnicamente correcto no significa que el software esté bien diseñado.
+
+    - Abstracción adecuada: 
+    
+        + El diseño arquitectónico muestra los componentes principales. 
+        + El diseño detallado muestra los aspectos internos de los componentes seleccionados. 
+        + No reemplacen el diagrama de componentes por un diagrama de clases grande, y nombren 
+            los componentes por su responsabilidad, no por la tecnología 
+            ("el componente que persiste pedidos", no "la base de datos").
+
+    - No forzar conceptos: 
+    
+        + No agreguen componentes solo para que el diagrama parezca más complejo, y no usen composición, 
+            generalización ni ningún patrón nombrado solo porque fue enseñado.
+
+    Decisiones justificadas: Utilicen la estructura Porque [contexto] / Elegimos [decisión] / Aceptando [compromiso/trade-off]. "Es una buena práctica", "es escalable" o "es más limpio" no son suficientes sin evidencia del proyecto.
+
+    Diagramas: Se prefiere Mermaid porque se renderiza en GitHub. Se acepta PlantUML u otra herramienta si la imagen exportada se incluye en el repositorio y se incrusta en el archivo Markdown. También pueden agregar cada diagrama como una imagen JPG (opcional, ver 4.2) como complemento para mejorar la legibilidad. El archivo Markdown es la referencia para la calificación: el JPG debe mostrar el mismo diagrama y, si difieren, prevalecerá el Markdown. La notación y la herramienta no son objetivos de evaluación por sí mismas.
+
+    Diseño asistido por IA: Pueden utilizar IA generativa, pero los diagramas generados por IA no son automáticamente diseños válidos. Ustedes siguen siendo responsables de comprender sus requisitos, elegir entre alternativas, evaluar compromisos (trade-offs) y defender sus decisiones. La plantilla tiene una sección opcional para documentar una recomendación de IA que hayan aceptado, modificado o rechazado, y el porqué.
+
+    Entregable de equipo: Es un entregable único por equipo que representa las decisiones colectivas de diseño.
+
+4. Entrega
+4.1. Entregable
+Un único archivo Markdown, 01_Architectural_and_Detailed_Design.md, que debe contener:
+
+Nombres completos de los integrantes del equipo y el nombre del proyecto.
+
+Cada sección de Design_Deliverable_1_Template.md completamente diligenciada.
+
+Los diagramas, renderizados correctamente (bloques de código Mermaid o imágenes exportadas incrustadas).
+
+Opcionalmente, una imagen JPG de cada diagrama como archivos adicionales (ver 4.2).
+
+4.2. Formato de Entrega
+Este entregable debe enviarse en ambos lugares:
+
+GitHub:
+
+En el repositorio propio de su equipo.
+
+En la carpeta docs/design/, agreguen el archivo 01_Architectural_and_Detailed_Design.md.
+
+En la carpeta docs/decisions/, agreguen el ADR referenciado en el documento.
+
+Opcional: en la carpeta docs/design/diagrams/, agreguen un JPG de cada diagrama (por ejemplo 01_component_diagram.jpg, 01_class_diagram_<component>.jpg).
+
+Classroom:
+
+Suban el mismo archivo 01_Architectural_and_Detailed_Design.md a la tarea correspondiente en Classroom.
+
+Opcional: suban los mismos archivos JPG como archivos adicionales en esa tarea.
+
+Ambas copias deben ser idénticas, incluyendo los archivos JPG opcionales — Classroom es un registro de respaldo de lo entregado en GitHub, no una versión independiente.
+
+4.3. Fecha Límite de Entrega
+Grupo 2: Lunes, 19 de octubre de 2026, antes de las 23h59.
+
+4.4. Calificación
+Esta actividad se califica como parte del componente de diseño de la Entrega 1 (20%), la cual la integra. Su peso dentro de la Entrega 1 se definirá en el instructivo de la Entrega 1.
+
+Dentro de esta actividad, los criterios son:
+
+Criterio	Peso
+Trazabilidad de requisitos	20%
+Diseño arquitectónico y responsabilidades	30%
+Diseño detallado y UML	30%
+Cohesión, acoplamiento u ocultamiento de información	10%
+Decisiones de diseño y justificación (incluyendo el ADR)	10%
+Total	100%
+La evaluación prioriza el razonamiento de ingeniería sobre la complejidad de los diagramas.
+Los archivos JPG son opcionales: no otorgan puntos adicionales y no entregarlos no disminuye la nota.

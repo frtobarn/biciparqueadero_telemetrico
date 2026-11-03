@@ -1,0 +1,222 @@
+[ISI_2026-II] - Diseño - Actividad 2
+Ingeniería de Software I, 2026-11
+
+Universidad Nacional de Colombia - Sede Bogotá   
+
+
+Docente: Alejandro Pulido   
+
+
+========================================================
+
+1. Objetivo
+
+    Diseño de Interacción y Datos
+
+        El objetivo de esta actividad es diseñar cómo los componentes de su sistema colaboran para realizar los casos de uso seleccionados, 
+        y cómo la información que utilizan está organizada y a quién pertenece, incluyendo el acuerdo entre dos componentes colaborativos.   
+
+
+        Esto no es contenido nuevo. Extiende el trabajo que comenzaron en la Clase 13 (Diseño de Interacción y Contratos v0.1) y se basa en 
+        la arquitectura y el diseño detallado de la Actividad 1. 
+        
+            - En clase trabajaron en un escenario, una secuencia, un mapa de propiedad y un contrato. 
+            - Aquí extienden ese trabajo a dos casos de uso y a los datos principales de su sistema.   
+
+        El objetivo no es producir diagramas. 
+        Es demostrar que su diseño funciona cuando la información comienza a moverse, y que la secuencia, los datos y el contrato describen el mismo comportamiento. 
+        El razonamiento de ingeniería importa más que la complejidad de los diagramas.   
+
+        Materiales de referencia:
+
+            Plantilla: templates/Design_Deliverable_2_Template.md   
+            Ejemplo resuelto (Sistema de Entrega de Comida): templates/examples/Design_Deliverable_2_Example.md   
+            Su documento de la Actividad 1: docs/design/01_Architectural_and_Detailed_Design.md   
+            Sus requisitos: los Casos de Uso en docs/requirements/   
+
+
+        (La plantilla llama a este documento "Entregable 2". Es el entregable de esta actividad y se refiere al documento de la Actividad 1 como "Entregable 1").   
+
+
+2. Actividades
+
+    - Como equipo, tomen su 
+    
+        + Diseño de Interacción y 
+        + Contratos v0.1 y su documento de la 
+        + Actividad 1 
+    
+        como punto de partida. No reinicien desde cero.   
+
+    - Copien 
+    
+        + Design_Deliverable_2_Template.md y renombre su copia a 
+        + => 02_Interaction_and_Data_Design.md
+
+    - Completen cada sección de la plantilla. 
+    
+        Contenido mínimo:
+
+            + Dos diagramas de secuencia para dos casos de uso importantes de su proyecto 
+                (uno es el caso de uso de su requisito de capstone). 
+                
+                    - Cada uno muestra participantes, líneas de vida, mensajes, retornos, el flujo principal de éxito y 
+                    - al menos un flujo alternativo o de excepción, y rastrea a un Caso de Uso ya escrito en sus requisitos.
+
+            + Modelo de datos de la información principal de su sistema: 
+            
+                - Un diagrama ER relacional, 
+                - Un modelo orientado a documentos u otra representación que justifiquen. 
+                - Incluyan identificadores, relaciones y restricciones.
+
+    - Propiedad de los datos: 
+    
+        + Qué componente es el propietario autoritativo de cada pieza principal de información (información que es responsable de mantener) y 
+        + Qué componentes solo la consumen. 
+        + No asuman que cada componente necesita su propia base de datos.
+
+    - Un contrato de interfaz completo para una interacción importante de sus diagramas de secuencia: 
+    
+        - operación, 
+        - entrada, 
+        - salida, 
+        - precondiciones, 
+        - postcondiciones y 
+        - resultados de falla, 
+        - además de invariantes y efectos secundarios donde sea relevante. 
+        
+        REST, OpenAPI, HTTP y JSON no son obligatorios.
+
+    - Consistencia cruzada con la Actividad 1, y la lista de cambios que necesitó el diseño de su Actividad 1.
+
+    - Revisen el ejemplo resuelto como referencia para el tono y el nivel de detalle; 
+    
+        + no copien su contenido, es un ejemplo resuelto, no un atajo.
+
+    - Realicen una autoauditoría de su documento final contra la Lista de Verificación de Consistencia en 
+        la Sección 7 de la plantilla antes de entregarlo.
+
+3. Consideraciones
+
+    - Su propio proyecto: 
+    
+        + Cada participante, mensaje, entidad y operación debe pertenecer al proyecto real de su equipo. 
+        + Los ejemplos genéricos utilizados en clase y en el ejemplo resuelto son solo referencias y no pueden entregarse como artefactos del proyecto.
+
+    - Evidencia, no invención: 
+    
+        + Cada diagrama de secuencia debe corresponder a un Caso de Uso que ya hayan especificado. 
+        + No inventen comportamiento del negocio: 
+            
+            - si algo no está especificado, identifíquenlo como un supuesto o una pregunta abierta.
+
+    - La consistencia es el núcleo de esta actividad: 
+    
+        + El diagrama de secuencia, el modelo de datos y el contrato deben describir un mismo comportamiento. 
+        + Cada participante debe existir en su arquitectura (o su introducción debe justificarse y actualizarse en la arquitectura). 
+        + Cada mensaje debe corresponder a una capacidad u operación real. 
+        + Cada pieza principal de información tiene un único propietario autoritativo.
+
+    - El diseño puede cambiar: 
+    
+        + Si al concretar el comportamiento y los datos se revela un problema en su diseño de la Actividad 1: 
+        
+            + Actualícenlo y registren el cambio en la Sección 4 de la plantilla. 
+            + Eso es trabajo real de diseño, no un error.
+
+    - La persistencia es una decisión, no un hecho dado: 
+    
+        + Si parte de su información no debe persistirse (por ejemplo, datos pertenecientes a un sistema externo), exprésenlo y expliquen por qué. 
+        + Si nada necesita persistir, declárenlo y justifíquenlo. 
+        + No inventen una base de datos.
+
+    - Decisiones justificadas: 
+    
+        + Utilicen la estructura Porque [contexto] / Elegimos [decisión] / Aceptando [compromiso/trade-off] dondequiera que tomen una decisión, 
+            como la representación del almacenamiento.
+
+    - Diagramas: 
+    
+        + Se prefiere Mermaid porque se renderiza en GitHub. 
+        + Se acepta PlantUML u otra herramienta si la imagen exportada se incluye en el repositorio y se incrusta en el archivo Markdown. 
+        + También pueden agregar cada diagrama como una imagen JPG (opcional, ver 4.2) como complemento para mejorar la legibilidad. 
+        + El archivo Markdown es la referencia para la calificación: 
+            - el JPG debe mostrar el mismo diagrama y, 
+            - si difieren, prevalecerá el Markdown. 
+        + La notación y la herramienta no son objetivos de evaluación por sí mismas.
+
+    - Diseño asistido por IA: 
+    
+        + Pueden utilizar IA generativa, pero los diagramas generados por IA no son automáticamente diseños válidos. 
+        + Ustedes siguen siendo responsables de validar la notación, revisar la consistencia y defender sus decisiones. 
+        + La plantilla tiene una sección opcional para documentar una recomendación de IA que hayan aceptado, modificado o rechazado, y el porqué.
+
+    - Entregable de equipo: Es un entregable único por equipo que representa las decisiones colectivas de diseño.
+
+4. Entrega
+
+    4.1. Entregable
+    
+        - Un único archivo Markdown, 
+            
+            02_Interaction_and_Data_Design.md, que debe contener:
+
+                + Nombres completos de los integrantes del equipo y el nombre del proyecto.
+                + Cada sección de Design_Deliverable_2_Template.md completamente diligenciada.
+                + Los diagramas, renderizados correctamente (bloques de código Mermaid o imágenes exportadas incrustadas).
+                + Opcionalmente, una imagen JPG de cada diagrama como archivos adicionales (ver 4.2).
+
+    4.2. Formato de Entrega
+    
+        - Este entregable debe enviarse en ambos lugares:
+
+            + GitHub:[cite: 4]
+            + En el repositorio propio de su equipo.
+                En la carpeta docs/design/, agreguen el archivo 
+                    
+                    02_Interaction_and_Data_Design.md
+
+        - Si actualizaron su documento de la Actividad 1 debido a este trabajo, 
+        
+            envíen (commit) también esa actualización.
+
+        - Opcional: en la carpeta docs/design/diagrams/, 
+        
+            + Agreguen un JPG de cada diagrama (por ejemplo, 02_sequence_<use-case>.jpg, 02_data_model.jpg).
+
+        - Classroom:
+
+            + Suban el mismo archivo 02_Interaction_and_Data_Design.md a la tarea correspondiente en Classroom.
+            + Opcional: suban los mismos archivos JPG como archivos adicionales en esa tarea.
+            + Ambas copias deben ser idénticas, incluyendo los archivos JPG opcionales. 
+            + Classroom es un registro de respaldo de lo entregado en GitHub, no una versión independiente.
+
+    4.3. Fecha Límite de Entrega
+
+        - Grupo 2: Domingo, 25 de octubre de 2026, antes de las 23h59.
+
+    4.4. Calificación
+        
+        - Esta actividad se califica como parte del componente de diseño de la Entrega 1 (20%), la cual la integra. 
+        
+            + Su peso dentro de la Entrega 1 se definirá en el instructivo de la Entrega 1.
+
+        - Dentro de esta actividad, los criterios son:
+
+            Criterio	Peso
+            Diagramas de secuencia y comportamiento	30%
+            Modelo de datos y propiedad de los datos	30%
+            Contrato de interfaz	20%
+            Consistencia entre artefactos	15%
+            Trazabilidad de requisitos	5%
+            Total	100%
+
+        - La evaluación prioriza:
+        
+            la corrección, 
+            la coherencia y 
+            las decisiones justificadas sobre la complejidad de los diagramas. 
+            
+        - Los archivos JPG son opcionales: 
+        
+            - No otorgan puntos adicionales y no entregarlos no disminuye la nota.

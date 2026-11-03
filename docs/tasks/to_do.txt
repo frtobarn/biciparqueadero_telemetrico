@@ -1,0 +1,3 @@
+
+tasks/tasks_descriptions/Oct15-Design-Activity-1-Architectural-&-Detailed-Design
+tasks/tasks_descriptions/Oct6-FinalActivity-RequirementsEngineering
