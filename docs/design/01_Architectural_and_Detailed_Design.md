@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Team** | G4IS |
-| **Members** | Fabian Ricardo Tobar Numesqui; Johan Mateo Velasquez Sarmiento; Juan David Miguez Alba; Juan Sebastian Bernal Jimenez; Rosario Isabel Agudelo Murillo |
+| **Members** | Fabian Ricardo Tobar Numesqui (@frtobarn); Johan Mateo Velasquez Sarmiento (@mattsar); Juan David Miguez Alba (@D1010A1011); Juan Sebastian Bernal Jimenez (@sebas2404); Rosario Isabel Agudelo Murillo (@Riam14)  |
 | **Status** | Borrador para revisión del equipo |
 | **Date** | 2026-10-19 |
 | **Inputs** | REQ-01; hipótesis arquitectónica v0.1; diseño detallado v0.1; ADR-0001 a ADR-0008; aclaraciones de alcance del equipo. |
