@@ -1,5 +1,18 @@
 Entregables:
 
+    - ADR
+
+        + Plantilla: docs/templates/adr_template.md
+
+            - Actualizado(github): delete/docs/ADR-0001-nodos-edge-raspberry-pi.md
+            - Actualizado(github): delete/docs/ADR-0002-frontend-react-pwa.md
+            - Actualizado(github): delete/docs/ADR-0003-backend-nodejs.md
+            - Actualizado(github): delete/docs/ADR-0004-base-datos-mongodb.md
+            - Actualizado(github): delete/docs/ADR-0005-infraestructura-cloud.md
+            - Actualizado(github): delete/docs/ADR-0006-integracion-rfid-edge.md
+            - Actualizado(github): delete/docs/ADR-0007-panel-admin.md
+            - Actualizado(github): delete/docs/ADR-0008-edge-observations-cloud-monitoring.md
+
     - docs/tasks/tasks_descriptions/Oct6_Final_Activity_Requirements_Engineering (Oct 6)
 
         + Plantilla: docs/templates/Requirement_Template.md
