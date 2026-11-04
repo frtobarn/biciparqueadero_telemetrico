@@ -1,5 +1,29 @@
+Entregables:
 
-tasks/tasks_descriptions/Oct6_Final_Activity_Requirements_Engineering
-tasks/tasks_descriptions/Oct15-Design-Activity-1-Architectural-&-Detailed-Design
-tasks/tasks_descriptions/Oct19_Design_Activity_2_Architectural_&_Detailed_Design
-tasks/tasks_descriptions/Oct21_AI_Assisted_Engineering_Challenge
+    - docs/tasks/tasks_descriptions/Oct6_Final_Activity_Requirements_Engineering (Oct 6)
+
+        + Plantilla: docs/templates/Requirement_Template.md
+        
+            - Entregado(github): docs/requirements/REQ_USER_002.md
+            - Actualizado(github): delete/docs/REQ_USER_002.md
+            
+            - Entregado(github): docs/requirements/REQ_USER_003.md
+            - Actualizado(github): delete/docs/REQ_USER_003.md
+
+    - docs/tasks/tasks_descriptions/Oct15-Design-Activity-1-Architectural-&-Detailed-Design (Oct 15)
+
+        + Plantilla: docs/templates/Design_Deliverable_1_Template.md
+            
+            - Entregado(github): docs/design/01_Architectural_and_Detailed_Design.md
+            - Actualizado(github): delete/docs/01_Architectural_and_Detailed_Design.md
+
+    - docs/tasks/tasks_descriptions/Oct19_Design_Activity_2_Architectural_&_Detailed_Design (Oct 19)
+
+        + Plantilla: docs/templates/Design_Deliverable_2_Template.md
+        
+            - Borrador(github) delete/docs/02_Interaction_and_Data_Design.md
+
+    - docs/tasks/tasks_descriptions/Oct21_AI_Assisted_Engineering_Challenge (Oct 21)
+
+        + Plantilla:
+
