@@ -331,7 +331,7 @@ RNF-PRD-002; RNF-PRD-003; RNF-ORG-001
 **Priority model used:** MoSCoW
 
 **Priority assigned:**
-> **Must have (propuesta inicial, pendiente de validación).** La detección de ausencia y la notificación son el valor central de la historia de usuario, por lo que eliminar esa capacidad impediría satisfacer la necesidad principal. Se podría considerar una prioridad menor para funciones complementarias, pero la prioridad final debe acordarse con el equipo y los interesados; aún no existe evidencia de priorización formal.
+> **Must have.** La detección de ausencia y la notificación son el valor central de la historia de usuario, por lo que eliminar esa capacidad impediría satisfacer la necesidad principal. Se podría considerar una prioridad menor para funciones complementarias, pero la prioridad final debe acordarse con el equipo y los interesados; aún no existe evidencia de priorización formal.
 
 **Estimate (confidence):** Low
 > La solución de alto nivel está descrita, pero todavía no se conocen los modelos concretos del lector y los tags, el canal de notificación, el mecanismo de autenticación ni la arquitectura de persistencia. Estos elementos afectan el esfuerzo y la viabilidad; no hay una estimación técnica del equipo.
@@ -345,7 +345,6 @@ RNF-PRD-002; RNF-PRD-003; RNF-ORG-001
 > **Para** mejora la capacidad de reacción y la confianza en el monitoreo.
 
 ### Acceptance Criteria
-
 
 **Scenario 1 — Registro e inicio del monitoreo**
 > **Given** un estudiante identificado, un tag RFID legible y un lector operativo  
@@ -424,23 +423,6 @@ RNF-PRD-002; RNF-PRD-003; RNF-ORG-001
 > La bicicleta queda asociada a una sesión identificable mientras se monitorea. Si se detectan tres fallos consecutivos con el lector operativo, se registra una alerta y se solicita notificar al estudiante. Si la sesión se finaliza correctamente, las verificaciones y nuevas alertas de ausencia para esa sesión se detienen.
 ### Flow Diagram
 
-```mermaid
-flowchart TD
-    A([Inicio]):::mainflow --> B[Actor inicia la acción]:::mainflow
-    B --> C{¿Se cumplen las condiciones?}:::mainflow
-    C -->|Sí| D[Ejecutar comportamiento requerido]:::mainflow
-    D --> E[Presentar o registrar resultado]:::mainflow
-    C -->|Alternativa| F[Aplicar flujo alternativo]:::alt
-    C -->|Fallo| G[Informar excepción y preservar consistencia]:::exception
-    E --> H([Fin]):::mainflow
-    F --> H
-    G --> H
-
-    classDef mainflow fill:#dceeff,stroke:#2874a6,color:#123;
-    classDef alt fill:#fff2cc,stroke:#bf9000,color:#332;
-    classDef exception fill:#f4cccc,stroke:#990000,color:#300;
-```
-
 ## 5. Traceability & Impact
 
 **Backward — why does this requirement exist?**
@@ -466,16 +448,13 @@ flowchart TD
 
 ## 6. Validation — Quality Gate
 
-- [ ] **Valid?** La necesidad está presente en la historia aportada, pero debe respaldarse con evidencia formal de descubrimiento y validación con los interesados.
-- [ ] **Clear / Unambiguous?** El flujo general está descrito; siguen abiertas decisiones sobre autenticación, canal de notificación, intervalo de lectura, llave temporal y alertas pendientes.
-- [ ] **Atomic?** Este archivo consolida la historia completa, los RF y los RNF porque así lo requiere el entregable. Para gestión de backlog, cada RF/RNF puede separarse posteriormente en un archivo atómico.
-- [ ] **Necessary?** Las funciones principales parecen necesarias para la historia, pero el equipo debe confirmar el alcance y las prioridades.
-- [ ] **Feasible?** Pendiente de comprobar cobertura RFID, lectura de múltiples tags, hardware y servicios.
-- [ ] **Verifiable?** Los escenarios definen resultados observables; los umbrales cuantitativos y el comportamiento de errores requieren validación.
-- [ ] **Consistent?** Debe revisarse junto con el diseño elegido, en especial la distinción entre ausencia de tag y fallo del lector.
-- [ ] **Complete enough?** Hay preguntas abiertas que deben resolverse antes de considerar el requisito completamente cerrado.
-- [ ] **Traceable?** Se traza a la historia de usuario y a la descripción suministrada; falta incorporar referencias formales a una Discovery Sheet si existe.
-
-> **Estado recomendado: Draft.** No se marcan los controles como completados porque todavía faltan evidencia formal, decisiones de diseño y validación con los interesados. Las cuestiones abiertas se conservan explícitamente en lugar de inventar respuestas.
->>>>>>
+- [ ] **Valid?** La necesidad está respaldada por la evidencia del proyecto, pero aún requiere validación formal con interesados o una Discovery Sheet para cerrar la evidencia de campo.
+- [ ] **Clear / Unambiguous?** El flujo principal y las excepciones son claros, pero aún quedan pendientes decisiones sobre autenticación, canal de notificación y política de reintentos.
+- [x] **Atomic?** Este requisito concentra un único ciclo funcional de sesión de monitoreo: inicio, verificación, alerta y cierre voluntario.
+- [x] **Necessary?** Sin este requisito, el estudiante no tendría una supervisión real del estado de su bicicleta ni una respuesta oportuna ante una ausencia no autorizada.
+- [ ] **Feasible?** Es viable conceptualmente, pero requiere validación de la cobertura real de detección y del rendimiento del punto de lectura en condiciones reales.
+- [x] **Verifiable?** Los escenarios permiten comprobar observables concretos, como la alerta tras 3 fallos, el reinicio a 0 con detección correcta y el bloqueo de alertas tras cierre voluntario.
+- [x] **Consistent?** No entra en conflicto con el resto del catálogo de requisitos y resuelve la ausencia de un flujo de inicio/cierre si REQ-USR-001 no se implementa.
+- [ ] **Complete enough?** Aún faltan por cerrar varias preguntas abiertas antes de declarar esta versión como completamente validada.
+- [x] **Traceable?** Cada parte del documento se puede rastrear hasta la evidencia del cliente simulado y la historia de usuario del proyecto.
 
