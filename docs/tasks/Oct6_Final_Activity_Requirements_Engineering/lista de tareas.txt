@@ -1,0 +1,6 @@
+Cada requerimiento debe tener:
+
+    + Su Hoja de Descubrimiento (Clase 8), 
+    + Su tabla de Requisitos del Proyecto y sus 
+    + Historias de Usuario/Criterios de Aceptación (Clase 9), y el trabajo de 
+    + Regla de Negocio/Restricción/Prioridad/Riesgo/Dependencia de la Clase 10 y el taller.

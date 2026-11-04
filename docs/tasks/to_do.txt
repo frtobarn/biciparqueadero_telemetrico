@@ -1,3 +1,5 @@
 
+tasks/tasks_descriptions/Oct6_Final_Activity_Requirements_Engineering
 tasks/tasks_descriptions/Oct15-Design-Activity-1-Architectural-&-Detailed-Design
-tasks/tasks_descriptions/Oct6-FinalActivity-RequirementsEngineering
+tasks/tasks_descriptions/Oct19_Design_Activity_2_Architectural_&_Detailed_Design
+tasks/tasks_descriptions/Oct21_AI_Assisted_Engineering_Challenge
