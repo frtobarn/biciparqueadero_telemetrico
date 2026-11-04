@@ -264,61 +264,47 @@ flowchart TD
 - [x] **Traceable?** Cada parte del documento se puede rastrear hasta la evidencia del cliente simulado y la historia de usuario del proyecto.
 
 > Si alguna casilla queda sin marcar, significa que el requisito no está completamente validado y debe volver a revisión de elicitación o especificación antes de cerrar la versión final.
-=======
 # [REQ-01] — [Monitorear presencia de bicicleta y alertar ante posible ausencia]
 
 | | |
 |---|---|
 | **Status** | Draft |
-| **Team / Author(s)** | Team 6 - @D1010A1011, @frtobarn, @mattsar, @Riam14, @sebas2404|
-| **Date** | 12/10/2026 |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez|
+| **Date** | 12/11/2026 |
 | **Linked User Story / AC** | UH-2 |
 
 ## 1. Overview
 
-**Requirement Statement**
-> El sistema debe permitir que un estudiante biciusuario de la Universidad Nacional de Colombia registre una bicicleta para monitorear su presencia en el parqueadero, reciba una notificación cuando el tag RFID deje de detectarse durante tres intentos consecutivos y pueda finalizar el monitoreo antes de retirar la bicicleta.
+### Requirement Statement
+Cuando una bicicleta tenga una estancia activa y el sistema detecte tres fallos consecutivos de lectura/observación, debe notificar al usuario en su teléfono dentro de los 10 segundos siguientes, siempre que el servicio de notificaciones esté disponible; si la bicicleta vuelve a detectarse antes de cumplirse el umbral, el sistema debe conservar el estado normal y evitar alertas falsas o duplicadas.
 
-**Type:** Functional  
-*(Perfect Technology Filter: incluso con un computador perfecto, el estudiante seguiría necesitando registrar la bicicleta, conocer su estado y detener el monitoreo al salir. Por tanto, el comportamiento principal es funcional.)*
+### Type
+**Functional** — clasificado según el filtro de tecnología perfecta: expresa una capacidad o restricción observable, sin imponer una tecnología concreta.
 
-**Source / Evidence**
-> Historia de usuario y descripción del funcionamiento suministradas para este proyecto: uso previsto de Raspberry Pi y lector RFID, tag instalado en la bicicleta, asociación con una llave temporal, verificaciones periódicas, alerta tras tres intentos fallidos y solicitud de salida para detener las alertas. No se ha proporcionado una Discovery Sheet, entrevista formal ni acta de validación; la evidencia debe formalizarse con el equipo.
+### Source / Evidence
+La matriz establece estancia activa, tres fallos consecutivos, alerta ≤10 s y cancelación del escenario si el tag reaparece antes del umbral.
 
-**Need**
-> Saber si la bicicleta continúa siendo detectada en el parqueadero y recibir un aviso oportuno cuando deje de detectarse, sin recibir alertas de ausencia después de finalizar voluntariamente el monitoreo.
+### Need
+Conocer oportunamente una posible retirada no autorizada sin recibir falsas alarmas.
 
-**Value / Rationale**
-> Reducir la incertidumbre del estudiante sobre la presencia de su bicicleta y permitirle reaccionar ante una posible ausencia, evitando presentar una falta de lectura como prueba concluyente de robo o movimiento.
+### Value / Rationale
+Mejora la capacidad de reacción y la confianza en el monitoreo.
 
----
+## 2. Context
 
-## 2. Context — A Requirement Rarely Stands Alone
+### Business Rule(s)
+Debe existir una estancia activa asociada a la bicicleta. | La detección debe distinguir la ausencia de una lectura de una retirada confirmada.
 
-**Business Rule(s)**
-> BR-01 — Una bicicleta debe estar asociada a una sesión de monitoreo identificable y a un usuario.  
-> BR-02 — La alerta por ausencia se genera después de tres intentos consecutivos de lectura fallidos, según la regla descrita para el proyecto.  
-> BR-03 — Una vez confirmada la finalización de una sesión, el sistema no debe continuar generando alertas de ausencia para esa sesión.  
-> Estas reglas proceden de la descripción aportada para el proyecto; todavía no se ha indicado una política institucional formal que las respalde.
+### Constraint(s)
+La entrega de la notificación depende de la disponibilidad del servicio y conectividad.
 
-**Constraint(s)**
-> La solución prevista utiliza una Raspberry Pi, un lector RFID y tags instalados en las bicicletas. La cobertura real, compatibilidad y capacidad para detectar múltiples tags dependen de los modelos seleccionados y deben comprobarse mediante pruebas. El sistema solo puede observar lecturas RFID: una ausencia de lectura no demuestra por sí misma que la bicicleta se haya movido o haya sido robada.
+### Assumption(s)
+El criterio de tres fallos se interpreta como umbral de detección, no como prueba concluyente de robo.
 
-**Assumption(s)**
-> - Se asume que cada bicicleta participante tendrá un tag RFID que el lector pueda identificar en las condiciones del parqueadero.
-> - Se asume que el sistema podrá asociar la sesión con el estudiante y tendrá algún canal para enviarle notificaciones.
-> - Se toma como regla inicial que tres lecturas consecutivas sin detectar el tag disparan una alerta. La definición del intervalo y las condiciones de lectura aún requieren validación.
-> - Se asume que el usuario solicitará finalizar el monitoreo antes de retirar la bicicleta; el mecanismo de autenticación y confirmación no está definido.
+### Dependenc(ies)
+RNF-PRD-002; RNF-PRD-003; RNF-ORG-001
 
-**Dependenc(ies)**
-> - Raspberry Pi, lector RFID, tags compatibles y su software controlador.
-> - Mecanismo de identificación/autenticación del estudiante.
-> - Servicio o canal de notificaciones.
-> - Almacenamiento del usuario, tag, llave/identificador temporal y estado de sesión.
-> - Mecanismo que programe las verificaciones periódicas y permita detectar errores del lector.
-
-**Risk(s)**
-
+### Risk(s)
 | Risk | Likelihood | Impact | Mitigation (optional) |
 |---|---|---|---|
 | El tag deja de leerse por interferencia, obstrucción o cobertura insuficiente aunque la bicicleta no se haya movido. | Medium | High (falsa alerta) | Probar la cobertura en el parqueadero y redactar la alerta como “posible ausencia” o “tag no detectado”, no como robo confirmado. |
@@ -326,8 +312,9 @@ flowchart TD
 | El servicio de notificaciones o la conexión de red no está disponible. | Medium | Medium–High | Registrar la alerta pendiente y definir reintentos o un estado de entrega fallida; el comportamiento exacto queda por decidir. |
 | Un usuario finaliza la sesión después de que una alerta se haya generado o puesto en cola. | Medium | Medium | Definir cómo se cancelan o procesan alertas pendientes tras la finalización confirmada. |
 | La llave temporal se trata como una credencial sin controles adecuados. | Low–Medium | High | Aclarar su propósito; si autoriza operaciones, hacerla impredecible, limitar su vigencia y protegerla. |
+ 
 
-**Open Questions**
+### Open Questions
 > 1. ¿Qué mecanismo de autenticación y qué canal de notificación se utilizarán?
 > 2. ¿Qué modelos de Raspberry Pi, lector RFID y tag se seleccionarán, y cuál es su alcance real?
 > 3. ¿Cuál será el intervalo definitivo entre lecturas? Los 30 segundos mencionados en la propuesta anterior son solo un valor inicial.
@@ -339,7 +326,6 @@ flowchart TD
 > 9. ¿Qué evidencia de descubrimiento (entrevista, observación o Discovery Sheet) debe citarse formalmente en la entrega?
 
 ---
-
 ## 3. Priority & Estimation
 
 **Priority model used:** MoSCoW
@@ -351,18 +337,15 @@ flowchart TD
 > La solución de alto nivel está descrita, pero todavía no se conocen los modelos concretos del lector y los tags, el canal de notificación, el mecanismo de autenticación ni la arquitectura de persistencia. Estos elementos afectan el esfuerzo y la viabilidad; no hay una estimación técnica del equipo.
 
 ---
+## 4. Representations
 
-## 4. Representations — Requirement ≠ Representation
+### User Story
+> **Como** estudiante  
+> **Quiero** conocer oportunamente una posible retirada no autorizada sin recibir falsas alarmas.  
+> **Para** mejora la capacidad de reacción y la confianza en el monitoreo.
 
-### 4.1 User Story
+### Acceptance Criteria
 
-> Como **estudiante biciusuario de la Universidad Nacional de Colombia**,
-> quiero **recibir información sobre si mi bicicleta continúa siendo detectada en el parqueadero y una alerta si deja de detectarse**,
-> para **conocer su estado, reaccionar oportunamente ante una posible ausencia y evitar alertas cuando haya finalizado el monitoreo**.
-
-*La historia expresa el resultado que necesita el estudiante. RFID y Raspberry Pi son parte de la solución técnica prevista, no la necesidad del usuario.*
-
-### 4.2 Acceptance Criteria
 
 **Scenario 1 — Registro e inicio del monitoreo**
 > **Given** un estudiante identificado, un tag RFID legible y un lector operativo  
@@ -404,13 +387,13 @@ flowchart TD
 > **When** el sistema intenta enviar la notificación  
 > **Then** no declara que la notificación fue entregada; registra el resultado o el fallo según las capacidades del servicio. La política de reintentos queda pendiente de decisión.
 
-### 4.3 Use Case
+### Use Case
 
 | Field | |
 |---|---|
-| **Use Case name** | Registrar y monitorear bicicleta |
-| **Actor** | Estudiante biciusuario; servicio de monitoreo y lector RFID como componentes participantes |
-| **Goal** | Conocer si el tag de la bicicleta continúa siendo detectado y recibir una alerta ante una posible ausencia. |
+| **Use Case name** | Alertar ante retiro no autorizado o ausencia anómala|
+| **Actor** | Estudiante |
+| **Goal** | Conocer oportunamente una posible retirada no autorizada sin recibir falsas alarmas|
 | **Trigger** | El estudiante registra su bicicleta al asegurarla en el parqueadero. |
 | **Precondition** | El estudiante puede identificarse, el tag es compatible y el lector está operativo. Los mecanismos concretos de autenticación y registro están pendientes de definición. |
 
@@ -439,89 +422,24 @@ flowchart TD
 
 **Postcondition**
 > La bicicleta queda asociada a una sesión identificable mientras se monitorea. Si se detectan tres fallos consecutivos con el lector operativo, se registra una alerta y se solicita notificar al estudiante. Si la sesión se finaliza correctamente, las verificaciones y nuevas alertas de ausencia para esa sesión se detienen.
-
-**Flow Diagram**
+### Flow Diagram
 
 ```mermaid
 flowchart TD
-    A([Estudiante registra la bicicleta]) --> B["1. Leer tag RFID"]
-    B --> C{"¿Tag leído y lector operativo?"}
-    C -- "Sí" --> D["2. Asociar usuario y tag; crear sesión"]
-    D --> E["3. Generar identificador temporal y confirmar monitoreo"]
-    E --> F["4. Verificar periódicamente el tag"]
-    F --> G{"¿Sesión activa?"}
-    G -- "No" --> Z(["Monitoreo finalizado"])
-    G -- "Sí" --> H{"¿Lector operativo?"}
-    H -- "No" --> X["EXCEPCIÓN: registrar error técnico"]
-    X --> F
-    H -- "Sí" --> I{"¿Tag detectado?"}
-    I -- "Sí" --> J["Reiniciar contador de fallos"]
-    J --> F
-    I -- "No" --> K["Incrementar contador de fallos consecutivos"]
-    K --> L{"¿Se alcanzaron 3 fallos?"}
-    L -- "No" --> F
-    L -- "Sí" --> M["Registrar alerta de posible ausencia"]
-    M --> N["Solicitar notificación al estudiante"]
-    N --> F
-    F --> O["Estudiante solicita finalizar monitoreo"]
-    O --> P{"¿Solicitud válida y sesión activa?"}
-    P -- "Sí" --> Q["Detener verificaciones y nuevas alertas"]
-    Q --> Z
-    P -- "No" --> R["ALTERNATIVA: informar que no hay sesión activa o que no se pudo finalizar"]
-    R --> F
-    C -- "No" --> S["ALTERNATIVA: no iniciar sesión; informar que no se pudo leer el tag"]
-    S --> T(["Registro no iniciado"])
+    A([Inicio]):::mainflow --> B[Actor inicia la acción]:::mainflow
+    B --> C{¿Se cumplen las condiciones?}:::mainflow
+    C -->|Sí| D[Ejecutar comportamiento requerido]:::mainflow
+    D --> E[Presentar o registrar resultado]:::mainflow
+    C -->|Alternativa| F[Aplicar flujo alternativo]:::alt
+    C -->|Fallo| G[Informar excepción y preservar consistencia]:::exception
+    E --> H([Fin]):::mainflow
+    F --> H
+    G --> H
 
-    classDef mainflow fill:#1E2761,color:#ffffff,stroke:#1E2761;
-    classDef alt fill:#F2A541,color:#1E2761,stroke:#F2A541;
-    classDef exception fill:#B3261E,color:#ffffff,stroke:#B3261E;
-    class B,D,E,F,J,K,M,N,O,Q mainflow;
-    class S,R alt;
-    class X exception;
+    classDef mainflow fill:#dceeff,stroke:#2874a6,color:#123;
+    classDef alt fill:#fff2cc,stroke:#bf9000,color:#332;
+    classDef exception fill:#f4cccc,stroke:#990000,color:#300;
 ```
-
-### 4.4 Functional Requirements
-
-| ID | Requirement |
-|---|---|
-| **RF-01** | El sistema debe permitir identificar al estudiante antes de asociar una bicicleta a su sesión de parqueadero. |
-| **RF-02** | El sistema debe permitir la lectura del tag RFID mediante el lector conectado a la Raspberry Pi cuando se encuentre dentro de la zona de lectura efectiva. |
-| **RF-03** | El sistema debe asociar el tag RFID leído con el usuario identificado y crear una sesión de monitoreo. |
-| **RF-04** | El sistema debe generar un identificador único y temporal para la sesión de monitoreo. |
-| **RF-05** | El sistema debe confirmar al usuario que el monitoreo se ha iniciado correctamente e incluir el identificador temporal si corresponde. |
-| **RF-06** | El sistema debe verificar periódicamente la presencia del tag RFID mientras la sesión esté activa. |
-| **RF-07** | El sistema debe contabilizar los intentos consecutivos de lectura fallidos durante una sesión activa. |
-| **RF-08** | El sistema debe generar una alerta después de tres intentos consecutivos fallidos, siempre que la sesión esté activa y el lector esté operativo. |
-| **RF-09** | El sistema debe notificar al usuario cuando se genere una alerta, indicando que la bicicleta podría haberse movido o que no está siendo detectada. |
-| **RF-10** | El sistema debe restablecer el contador de fallos cuando el tag vuelva a detectarse durante una sesión activa. |
-| **RF-11** | El sistema debe permitir al usuario solicitar la finalización de su sesión de monitoreo antes de retirar la bicicleta. |
-| **RF-12** | El sistema debe detener las verificaciones y las nuevas alertas de ausencia para una sesión cuya finalización haya sido confirmada. |
-| **RF-13** | El sistema debe confirmar al usuario que su sesión de monitoreo ha finalizado correctamente. |
-| **RF-14** | El sistema debe impedir que un mismo tag RFID esté asociado simultáneamente a más de una sesión de monitoreo activa. |
-| **RF-15** | El sistema debe detectar y registrar los errores de comunicación con el lector RFID, evitando interpretarlos automáticamente como ausencia de la bicicleta. |
-
-### 4.5 Non-functional Requirements
-
-Los valores cuantitativos que aparecen a continuación son propuestas iniciales, no compromisos validados.
-
-| ID | Category | Requirement |
-|---|---|---|
-| **RNF-01** | Rendimiento/configurabilidad | El intervalo entre verificaciones debe ser configurable. Se propone inicialmente 30 segundos, pendiente de validación en el parqueadero real. |
-| **RNF-02** | Rendimiento | El sistema debe procesar una lectura RFID recibida en un máximo propuesto de 2 segundos, excluyendo retrasos de comunicación externos. |
-| **RNF-03** | Notificaciones | El sistema debe iniciar el envío de una alerta dentro de los 10 segundos posteriores a confirmar tres fallos consecutivos, siempre que el servicio de notificaciones esté disponible. Debe validarse si la métrica mide inicio de envío o recepción. |
-| **RNF-04** | Seguridad | El identificador temporal de sesión debe ser único y, si permite autorizar operaciones, impredecible y de vigencia controlada. |
-| **RNF-05** | Privacidad/seguridad | El sistema debe proteger los datos personales, las credenciales y los identificadores de sesión mediante controles de acceso y almacenamiento apropiados. |
-| **RNF-06** | Seguridad de comunicaciones | El sistema debe cifrar la información sensible transmitida entre componentes a través de redes no confiables. |
-| **RNF-07** | Confiabilidad | El sistema debe evitar múltiples alertas por la misma incidencia mientras permanezca activa, salvo que se defina una política explícita de repetición. |
-| **RNF-08** | Disponibilidad | Se propone una disponibilidad del 99 % durante el horario de funcionamiento del parqueadero, excluyendo mantenimiento programado; la meta y el periodo de medición requieren aprobación. |
-| **RNF-09** | Tolerancia a fallos | El sistema debe distinguir errores de comunicación del lector de lecturas sin detección de tag y registrar los fallos técnicos que pueda observar. |
-| **RNF-10** | Usabilidad | Los estados deben mostrarse con etiquetas comprensibles, como «En monitoreo», «Posible ausencia detectada», «Error de lectura» y «Monitoreo finalizado». |
-| **RNF-11** | Compatibilidad | La solución debe ser compatible con los modelos seleccionados de Raspberry Pi, lector RFID y tags. |
-| **RNF-12** | Mantenibilidad | El intervalo de lectura y el umbral de fallos deben poder configurarse sin modificar la lógica central del sistema. |
-| **RNF-13** | Escalabilidad | La arquitectura debe permitir incorporar lectores y usuarios adicionales sin reescribir por completo el sistema; la escala objetivo está pendiente de definición. |
-| **RNF-14** | Integridad | El sistema debe mantener consistente la asociación entre usuario, tag y sesión ante solicitudes simultáneas, errores de comunicación o reinicios. |
-
----
 
 ## 5. Traceability & Impact
 
