@@ -4,7 +4,7 @@
 | **Status** | Draft |
 | **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez|
 | **Date** | 12/11/2026 |
-| **Linked User Story / AC** | UH-2 |
+| **Linked User Story / AC** | HU-002 |
 
 
 ## 1. Overview

@@ -4,7 +4,7 @@
 | **Status** | Draft |
 | **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez|
 | **Date** | 12/11/2026 |
-| **Linked User Story / AC** | UH-2 |
+| **Linked User Story / AC** | HU-002 |
 
 ## 1. Overview
 
@@ -353,7 +353,3 @@ flowchart TD
 - [ ] **Complete enough?** El requisito cuenta con reglas de negocio, restricciones, supuestos, dependencias, riesgos, criterios de aceptación y representaciones funcionales. No obstante, permanecen abiertas decisiones sobre identificación, medición del tiempo de respuesta, concurrencia y confirmación de ingreso.
 
 - [x] **Traceable?** El requisito conserva su vínculo con la matriz de requerimientos de usuario y HU-002. También establece su relación funcional con REQ-USR-003, que representa la etapa posterior de supervisión de presencia.
-
-
-> **Estado de validación:**
-> Borrador en revisión. El requisito cuenta con una estructura funcional y criterios de aceptación definidos, pero todavía requiere resolver las preguntas abiertas, verificar sus dependencias y contrastar sus condiciones de cumplimiento con las fuentes originales y los artefactos arquitectónicos del proyecto. Esta versión no representa aprobación formal.
