@@ -497,4 +497,3 @@ processValidated(outcome : ObservationOutcome):
 - [x] Both decisions name a real cost or limitation, and at least one has an ADR.
 - [x] The traceability table has no empty rows and no orphan components or classes.
 - [x] Diagrams render correctly on GitHub (or the exported images are embedded).
-**Pendientes para revisión del equipo:** autenticación y permisos; generación y protección del hash RFID; política transaccional/idempotencia; calibración remota; y requisitos formales para mapas, recomendaciones y administración.
