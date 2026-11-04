@@ -1,4 +1,0 @@
-Templates: https://github.com/apulido1708/learning-foundation-engineering/tree/main/templates 
-Gema 1 - Mentor tecnico senior: https://gemini.google.com/gem/8fe0e4b2daa9?authuser=0
-Gema 2 - Requirements Elicitation Coach: https://gemini.google.com/gem/9bd141f956d1?authuser=0 (sept 19)
-Gema 3 - Requirements Specification Coach: https://gemini.google.com/gem/5e0fb0d714b4?authuser=0 (sept 21)
