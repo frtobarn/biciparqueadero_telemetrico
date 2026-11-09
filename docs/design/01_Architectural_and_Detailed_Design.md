@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Team** | G4IS (Team 6) |
+| **Team** | G6IS (Team 6) |
 | **Members** | Fabian Ricardo Tobar Numesqui (@frtobarn); Johan Mateo Velasquez Sarmiento (@mattsar); Juan David Miguez Alba (@D1010A1011); Juan Sebastian Bernal Jimenez (@sebas2404); Rosario Isabel Agudelo Murrillo (@Riam14) |
 | **Status** | Ready for review |
 | **Date** | 2026-10-19 |
