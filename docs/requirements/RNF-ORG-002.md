@@ -1,6 +1,11 @@
-# RNF-ORG-002 — Acceso mínimo a calendarios y protección de credenciales
+# RNF-ORG-002 — Acceso restringido a información académica y personal
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-001 |
 
 ## 1. Overview
 
@@ -64,21 +69,21 @@ REQ-USR-006; REQ-USR-009; RNF-ORG-001
 
 ### Acceptance Criteria
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+**Escenario normal — Permisos de solo lectura y extracción mínima**
+- **Dado** que el estudiante conecta su calendario o carga su reporte académico,
+- **Cuando** el sistema solicita acceso,
+- **Entonces** pide **únicamente permisos de solo lectura** y extrae **solo** día, hora de inicio y edificio, descartando de forma comprobable nombres de materias, calificaciones y docentes.
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+**Escenario alternativo — Sesión protegida con llave temporal única**
+- **Dado** una sesión de integración o custodia,
+- **Cuando** el sistema la gestiona,
+- **Entonces** la protege con un identificador **único e irrepetible** de vigencia controlada, sin exponer credenciales persistentes.
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+> Meta cuantificable (matriz, RNF-ORG-002): permisos de calendario estrictamente de solo lectura; descarte comprobable de nombres de materias/profesores; sesión protegida con identificador único e irrepetible.
 
 ### Use Case
 
-- **Name:** Acceso mínimo a calendarios y protección de credenciales
+- **Name:** Acceso restringido a información académica y personal
 - **Primary Actor:** Estudiante
 - **Goal:** Limitar el acceso a información académica y proteger las credenciales del usuario.
 - **Trigger:** El actor inicia la acción relacionada con el requisito.

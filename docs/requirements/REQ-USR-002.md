@@ -1,390 +1,231 @@
-# REQ-USR-002 — Sincronizar la disponibilidad de espacios
+# REQ-USR-002 — Sincronización inmediata de cupos disponibles
 
 | | |
 |---|---|
 | **Status** | Draft |
-| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
-| **Date** | 12/11/2026 |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal (@sebas2404), Rosario Agudelo (@Riam14), Fabian Tobar (@frtobarn), David Miguez (@D1010A1011), Johan Velasquez (@mattsar) |
+| **Date** | 2026-11-08 |
 | **Linked User Story / AC** | HU-003 |
+
+---
 
 ## 1. Overview
 
 **Requirement Statement**
-
-> El sistema debe actualizar la cantidad de espacios disponibles en los parqueaderos cada vez que se registre una entrada o salida de bicicleta, y presentar información consistente entre el mapa y la lista de parqueaderos, de manera que los usuarios puedan consultar el estado de ocupación y tomar decisiones con información fiable.
+> El sistema debe calcular, actualizar y mostrar de forma inmediata el número exacto de cupos libres en cada biciparqueadero del campus cada vez que se registre el ingreso o la salida de una bicicleta, reflejando sin recarga manual la ocupación física real, presentando información consistente entre el mapa y la lista de parqueaderos, e indicando explícitamente cuando una zona alcance el 100 % de su capacidad.
 
 **Type:** Functional
-> Expresa una capacidad observable del sistema: actualizar la disponibilidad a partir de los eventos de entrada y salida y reflejarla consistentemente en las interfaces de consulta, sin imponer una tecnología concreta.
+*(Clasificado con el Filtro de Tecnología Perfecta de la Clase 8: incluso con un computador perfecto —velocidad infinita, memoria ilimitada y cero fallos—, los biciusuarios y operadores seguirían necesitando consultar cuántos cupos libres existen en cada zona de parqueo y que dicha cifra cambie cuando entran o salen bicicletas. El cálculo y exposición de disponibilidad es funcional; la rapidez de actualización es su atributo de calidad asociado, especificado en `RNF-PRD-002` y `RNF-PRD-004`.)*
 
 **Source / Evidence**
-
-> La matriz de requerimientos de usuario exige mantener un conteo exacto de los espacios disponibles en tiempo real y garantizar la consistencia de la información presentada en el mapa y en la lista de parqueaderos.
+> Matriz de Requerimientos de Usuario (`Requerimientos_Usuario_Bike_Guardian.xlsx`, hoja «1. Req. Funcionales (HU)», fila REQ-USR-002, Prioridad 1 - Crítica / Must Have): *"Como biciusuario u operador de biciparqueadero, quiero consultar en tiempo real el número exacto de cupos libres en cada zona de parqueo para conocer con certeza dónde hay espacio antes de desplazarme"*. Documentos base del proyecto (`3-user-stories-ia-assist.docx`, `5-requerimientos.docx` — Matriz de Estado del Descubrimiento: *"KNOW: El objetivo central es monitorear la disponibilidad de cupos en los biciparqueaderos"* y mitigar la condición de carrera cuando un parqueadero se llena mientras el estudiante va en camino). Pendiente de vincular el código formal de una *Discovery Sheet* o acta de taller JAD con usuarios.
 
 **Need**
-
-> Consultar información fiable y actualizada sobre la disponibilidad de espacios para decidir dónde estacionar una bicicleta.
+> Conocer con certeza y en todo momento en qué biciparqueaderos del campus hay cupos libres antes de desplazarse hacia ellos, con una cifra consistente en todas las vistas, así como supervisar el nivel de ocupación real de cada punto.
 
 **Value / Rationale**
-
-> Evita decisiones basadas en información desactualizada o contradictoria, reduce la incertidumbre al seleccionar un parqueadero y permite que estudiantes y operadores consulten una representación coherente de la ocupación.
+> Evitar que los biciusuarios pierdan tiempo desplazándose hacia biciparqueaderos que ya están llenos (eliminando la desincronización entre las bicicletas físicamente estacionadas y la información visible) y permitir a los operadores supervisar el aforo real en horas de máxima demanda, tomando decisiones con datos fiables.
 
 ---
 
-## 2. Context
+## 2. Context — A Requirement Rarely Stands Alone
 
-### Business Rule(s)
+**Business Rule(s)**
+> - **BR-01 (Fórmula de disponibilidad exacta):** El número de cupos disponibles de un biciparqueadero es siempre igual a su capacidad máxima configurada menos el número de bicicletas actualmente estacionadas ($\text{Cupos Libres} = \max(0,\ \text{Capacidad Total} - \text{Ocupación Actual})$), sin admitir valores negativos ($\ge 0$).
+> - **BR-02 (Estado de parqueadero lleno):** Cuando el número de cupos libres llega a cero ($0$), el biciparqueadero alcanza el 100 % de su ocupación y debe marcarse explícitamente como *"Lleno / Sin disponibilidad"*, dejando de ser elegible para recomendaciones de parqueo (`REQ-USR-006`, `REQ-USR-007`).
+> - **BR-03 (Consistencia de vista única entre mapa y lista):** Todos los actores (biciusuarios y operadores) que consulten un mismo biciparqueadero en el mismo instante deben visualizar exactamente la misma cifra de disponibilidad vigente, tanto en el mapa como en el listado.
+> - **BR-04 (Actualización sin duplicidad):** Un mismo evento de ingreso o salida no debe producir modificaciones duplicadas en el conteo de disponibilidad.
+> - **BR-05 (Tratamiento de anomalías):** Cuando exista una inconsistencia entre los eventos registrados y la ocupación física, el sistema debe identificar la condición y permitir su reconciliación (`REQ-USR-005`), sin presentar información contradictoria como si estuviera confirmada.
 
-> **BR-01 — Actualización por eventos de acceso:** cada entrada o salida de bicicleta registrada debe reflejarse en el estado de ocupación del parqueadero correspondiente.
->
-> **BR-02 — Consistencia entre representaciones:** el mapa y la lista de parqueaderos deben presentar información coherente sobre la disponibilidad de un mismo parqueadero.
->
-> **BR-03 — Correspondencia con el estado registrado:** la cantidad de espacios disponibles debe corresponder al estado de ocupación reconocido por el sistema; no debe actualizarse como si una operación hubiera ocurrido cuando el evento no ha sido confirmado.
->
-> **BR-04 — Actualización sin duplicidad:** un mismo evento de entrada o salida no debe producir modificaciones duplicadas en el conteo de disponibilidad.
-> 
-> **BR-05 — Tratamiento de anomalías:** cuando exista una inconsistencia entre los eventos registrados y el estado de ocupación, el sistema debe identificar la condición y permitir su reconciliación, sin presentar información contradictoria como si estuviera confirmada.
+**Constraint(s)**
+> - **Restricción legal y normativa (Privacidad y Habeas Data):** En cumplimiento de la Ley 1581 de 2012, el Decreto 1377 de 2013 y las políticas de la Universidad Nacional de Colombia (`RNF-ORG-001`), el mecanismo utilizado para determinar la ocupación física no debe almacenar grabaciones, imágenes ni datos que permitan identificar rostros o rastrear a transeúntes en el espacio público del campus.
+> - **Restricción física y ambiental del entorno:** Los biciparqueaderos universitarios presentan variaciones de iluminación, clima, alto tráfico en cambios de clase y oclusiones físicas (bicicletas estacionadas tapando a otras) que limitan la precisión de lectura en sitio.
+> - **Restricción de alcance:** Dado que `REQ-USR-001` (validación de acceso en portería) queda diferido para la Entrega Final (ver `ADR-0009`), los eventos de ocupación y liberación de cupos provienen del registro/finalización de sesiones de monitoreo (`REQ-USR-003`, `REQ-USR-004`) y del conteo de ocupación por visión local en la zona de parqueo.
+> - **Independencia tecnológica:** Este requisito no establece una tecnología específica para detectar entradas/salidas, transmitir eventos, almacenar información o actualizar las interfaces.
 
-### Constraint(s)
+**Assumption(s)**
+> - Se asume que cada biciparqueadero incluido en el sistema tiene una capacidad máxima física claramente delimitada y previamente registrada (`REQ-USR-008`).
+> - Se asume que los biciusuarios consultarán la disponibilidad desde sus dispositivos antes o durante su desplazamiento hacia el edificio de destino.
+> - Se asume conectividad de red suficiente en los biciparqueaderos para transmitir las variaciones de ocupación hacia las vistas de consulta (ver `RNF-ORG-003` para la operación resiliente ante intermitencias).
+> - Se asume que el mapa y la lista consultan una misma fuente lógica de disponibilidad.
 
-> **Temporal:** la disponibilidad debe actualizarse en tiempo real según lo establecido por la matriz. La latencia máxima admisible y el método de medición están pendientes de definición.
->
-> **Consistency:** el mapa y la lista deben reflejar una misma disponibilidad lógica para cada parqueadero.
->
-> **Event dependency:** la actualización depende de que los eventos de entrada y salida sean recibidos y procesados correctamente.
->
-> **Data integrity:** el procesamiento de eventos no debe generar conteos negativos, incrementos o decrementos duplicados ni estados incompatibles con los registros reconocidos.
->
-> **Reconciliation:** las anomalías que afecten la correspondencia entre el estado registrado y la ocupación deben poder identificarse y tratarse.
->
-> **Technology independence:** este requisito no establece una tecnología específica para detectar entradas o salidas, transmitir eventos, almacenar información o actualizar las interfaces.
+**Dependenc(ies)**
+> - `REQ-USR-008` (Administración de biciparqueaderos y capacidades) — registro previo de los biciparqueaderos activos y su capacidad máxima.
+> - `REQ-USR-003` / `REQ-USR-004` (Monitoreo y finalización de sesión) — eventos de ingreso y salida de bicicletas, y el conteo de ocupación por visión local en la zona de parqueo.
+> - `REQ-USR-005` (Conciliación de anomalías) — para corregir descuadres cuando ocurran anomalías físicas.
+> - `RNF-PRD-002` (Oportunidad en la actualización), `RNF-PRD-004` (Disponibilidad del servicio) — restricciones no funcionales que acotan el comportamiento.
 
-### Assumption(s)
+**Risk(s)**
 
-> Los eventos de entrada y salida de bicicletas pueden identificarse y asociarse con el parqueadero correspondiente.
->
-> El sistema dispone de información suficiente para determinar la disponibilidad de cada parqueadero.
->
-> El mapa y la lista consultan o representan una fuente lógica de disponibilidad común.
->
-> Los eventos pueden recibirse y procesarse de forma que sea posible reconocer su aplicación y evitar modificaciones duplicadas.
->
-> La expresión «tiempo real» representa una actualización suficientemente oportuna para la operación, aunque su umbral cuantitativo todavía no está definido.
->
-> Existen mecanismos operativos para identificar y resolver anomalías de ocupación; su funcionamiento concreto está pendiente de especificación.
-
-### Dependenc(ies)
-
-> **REQ-USR-005:** dependencia declarada en el documento original. Su relación funcional concreta debe verificarse contra su definición.
->
-> **REQ-USR-008:** dependencia declarada en el documento original. Su relación funcional concreta debe verificarse contra su definición.
->
-> **RNF-PRD-004:** restricción no funcional relacionada según la documentación original. Debe contrastarse su definición y alcance.
->
-> **Registro de entradas y salidas:** se requiere información de los eventos que modifican la ocupación.
->
-> **Información de parqueaderos:** se requiere conocer la capacidad y el estado de ocupación de cada parqueadero.
->
-> **Interfaces de consulta:** el mapa y la lista dependen de la disponibilidad actualizada para presentar información coherente.
-
-### Risk(s)
-
-| Risk | Likelihood | Impact | Mitigation |
+| Risk | Likelihood | Impact | Mitigation (optional) |
 |---|---|---|---|
-| Interpretación incompleta de las condiciones o criterios de aceptación de la matriz. | Medium | High | Confirmar las preguntas abiertas antes de aprobar e implementar el requisito. |
-| Diferencia entre el comportamiento esperado y la operación física del parqueadero. | Medium | High | Validar escenarios normales, alternativos y de excepción con los actores operativos. |
-| Pérdida o procesamiento tardío de eventos de entrada o salida. | Medium | High | Definir mecanismos verificables de recepción, procesamiento y recuperación de eventos. |
-| Procesamiento duplicado de un mismo evento que altere incorrectamente el conteo. | Medium | High | Definir reglas de identificación y tratamiento de eventos repetidos. |
-| Diferencias temporales o persistentes entre el mapa y la lista. | Medium | High | Establecer una fuente lógica común y pruebas de consistencia entre ambas representaciones. |
-| Eventos concurrentes que produzcan conteos incorrectos. | Medium | High | Definir reglas de precedencia y consistencia para eventos simultáneos. |
-| Anomalías de ocupación que no sean detectadas o reconciliadas. | Medium | High | Especificar cómo se identifican las discrepancias y cómo se restablece un estado confiable. |
-| Latencia superior a la esperada para una consulta de disponibilidad en tiempo real. | Medium | Medium-High | Definir un umbral cuantitativo y establecer pruebas de rendimiento y actualización. |
+| **Condición de carrera física en horas pico:** varios estudiantes consultan simultáneamente un biciparqueadero con 1 cupo libre y se dirigen a él a la vez. | High | High (usuarios llegan a un parqueadero recién llenado) | Actualizar la vista sin recarga manual en cuanto el cupo llegue a $0$ y enlazar con el desvío inmediato (`REQ-USR-007`). |
+| **Desfase entre ocupación física real y cifra mostrada:** bicicletas mal ubicadas, oclusión física o retiros sin cerrar sesión descuadran el contador. | Medium | High (pérdida de confianza) | Permitir la conciliación de anomalías por el operador (`REQ-USR-005`) y validar el margen de error tolerable en terreno. |
+| **Intermitencia de red en el campus:** el punto de parqueo o el teléfono del usuario pierden conexión, mostrando un dato desactualizado. | Medium | Medium | Mostrar la marca de tiempo de la última sincronización o un aviso *"Sin conexión / Dato no actualizado"* (`RNF-ORG-003`). |
+| **Procesamiento duplicado de un mismo evento** que altere incorrectamente el conteo. | Medium | High | Deduplicación por identificador de evento/mensaje (`BR-04`, idempotencia MQTT descrita en el diseño). |
+| **Rechazo de la comunidad universitaria por percepción de vigilancia.** | Medium | High | Publicar únicamente cifras numéricas anónimas de cupos libres, sin capturar ni almacenar información visual de personas (`RNF-ORG-001`). |
 
-### Open Questions
-
->- ¿Cuál es la latencia máxima admisible entre el registro de una entrada o salida y la actualización visible de la disponibilidad?
->
->- ¿El tiempo de actualización debe medirse desde la detección física del evento, desde su recepción por el sistema o desde su registro confirmado?
->
->- ¿Qué regla debe aplicarse cuando dos o más eventos de entrada o salida se producen simultáneamente en un mismo parqueadero?
->
->- ¿Cómo debe actuar el sistema cuando recibe dos veces el mismo evento?
->
->- ¿Qué comportamiento debe presentarse si el mapa y la lista no pueden actualizarse simultáneamente?
->
->- ¿Qué información debe mostrarse cuando la disponibilidad no puede confirmarse o está pendiente de actualización?
->
->- ¿Qué condiciones constituyen una anomalía de ocupación y qué mecanismo operativo permite reconciliarla?
->
->- ¿Qué evidencia objetiva aceptará el responsable del requisito para comprobar el conteo exacto y la consistencia entre mapa y lista?
->
->- ¿Cómo se relacionan funcionalmente REQ-USR-005 y REQ-USR-008 con este requisito?
->
->- ¿Qué condiciones establece RNF-PRD-004 que puedan afectar la actualización o consulta de disponibilidad?
+**Open Questions**
+> 1. ¿Cuál es la latencia máxima admisible entre el registro de una entrada/salida y la actualización visible, y desde qué punto se mide (detección física, recepción o registro confirmado)? (En los documentos exploratorios se menciona hasta 30 s para barridos periódicos — ver `RNF-PRD-002`.)
+> 2. ¿Qué regla aplica cuando dos o más eventos ocurren simultáneamente en un mismo parqueadero?
+> 3. ¿Cómo debe presentarse la disponibilidad cuando un biciparqueadero pierde conexión temporalmente (último valor conocido con advertencia de hora, o *"Estado desconocido"*)?
+> 4. Si un estudiante deja su bicicleta pero olvida iniciar sesión de monitoreo, ¿el cupo se descuenta por detección de ocupación en sitio o requiere conciliación del operador (`REQ-USR-005`)?
+> 5. ¿Se requiere solo el número de cupos y el porcentaje de ocupación, o también una semaforización visual acordada con los estudiantes?
 
 ---
 
 ## 3. Priority & Estimation
 
-### Priority model used
+**Priority model used:** MoSCoW *(conforme a la Matriz de Requerimientos de Usuario)*
 
-**MoSCoW**, tomando como referencia la prioridad consignada en la matriz de requerimientos de usuario. No se ha recalculado mediante una técnica cuantitativa.
+**Priority assigned:**
+> Because el propósito central de **BikeGuardian** es mantener una sincronización exacta e inmediata entre la ocupación física real y la disponibilidad consultable para optimizar la movilidad en horas de máxima demanda (matriz, fila REQ-USR-002, Prioridad 1 - Crítica), we assigned **Must Have (Prioridad 1 — Crítica)**, accepting the trade-off of priorizar la exactitud y actualización en tiempo real del contador de cupos por encima de funciones secundarias como la ingesta automatizada de horarios académicos (`REQ-USR-009`). We considered **Should Have** and didn't use it because sin información confiable y en tiempo real de los cupos libres, tanto la consulta directa de los biciusuarios como las recomendaciones de ruteo (`REQ-USR-006`, `REQ-USR-007`) carecen de utilidad.
 
-### Priority assigned
-
-> **Must Have (Prioridad 1 — Crítica).**
->
-> Se conserva la clasificación reportada por la matriz. La disponibilidad fiable es necesaria para que estudiantes y operadores puedan tomar decisiones sobre dónde estacionar. Si el conteo no se actualiza o las interfaces presentan información contradictoria, se pierde el propósito principal de la consulta de disponibilidad.
->
-> La prioridad deberá revisarse si la validación de las fuentes modifica el alcance o las dependencias.
-
-### Estimate (confidence)
-
->**Low**
->
->No se asignan puntos ni horas sin una descomposición técnica y una estimación del equipo.
->
->La estimación presenta baja confianza debido a las siguientes incertidumbres:
->
->- Mecanismo de recepción y procesamiento de eventos de entrada y salida.
->- Estrategia para evitar el procesamiento duplicado de eventos.
->- Reglas de consistencia ante eventos concurrentes.
->- Fuente lógica de disponibilidad utilizada por el mapa y la lista.
->- Latencia máxima exigida para la actualización.
->- Mecanismo de detección y reconciliación de anomalías.
->- Dependencias con REQ-USR-005, REQ-USR-008 y RNF-PRD-004.
+**Estimate (confidence):** Medium
+> Las reglas de cálculo de cupos ($\max(0, \text{Capacidad} - \text{Ocupación})$) y el comportamiento esperado en las vistas son claros y bien entendidos; sin embargo, la confianza no es alta porque depende de definir en campo los casos borde de bicicletas no registradas, oclusiones físicas, eventos concurrentes/duplicados y caídas temporales de conectividad.
 
 ---
 
-## 4. Representations
+## 4. Representations — Requirement ≠ Representation
 
-### User Story
+### 4.1 User Story
 
-**Como** estudiante u operador de un parqueadero de bicicletas,
+> Como **estudiante biciusuario u operador de biciparqueadero de la Universidad Nacional de Colombia**,
+> quiero **consultar en tiempo real el número exacto de cupos libres en cada zona de parqueo y ver sus cambios al instante, de forma consistente entre el mapa y la lista, sin recargar la pantalla**,
+> para **conocer con certeza dónde hay espacio disponible antes de desplazarme y supervisar la ocupación real del campus**.
 
-**Quiero** consultar la disponibilidad actualizada y consistente de los espacios en el mapa y en la lista de parqueaderos,
+*Verificación: el "quiero" expresa la capacidad de información actualizada que necesitan el ciclista y el operador, sin prescribir protocolos de red (WebSockets, polling) ni tecnologías de sensores específicas.*
 
-**Para** decidir dónde estacionar o informar sobre la ocupación con base en datos fiables.
+### 4.2 Acceptance Criteria
 
-### Acceptance Criteria
+**Scenario 1 — Disminución inmediata de cupos al registrarse un ingreso (Flujo Principal)**
+> **Given** un biciparqueadero con capacidad máxima de $50$ espacios y $10$ cupos disponibles visibles
+> **When** se registra el ingreso/estacionamiento de una nueva bicicleta
+> **Then** el sistema actualiza de inmediato el contador público a $9$ cupos en las pantallas de todos los usuarios activos, sin recarga manual.
 
-#### AC-01 — Actualización después de una entrada
+**Scenario 2 — Aumento inmediato de cupos al registrarse una salida (Flujo Principal)**
+> **Given** un biciparqueadero con $0$ cupos disponibles (estado *"Lleno / 100 %"*)
+> **When** un estudiante finaliza su estadía y retira su bicicleta (`REQ-USR-004`)
+> **Then** el sistema incrementa de inmediato el contador a $1$ cupo y cambia el estado de *"Lleno"* a *"Con disponibilidad"* sin recarga manual.
 
-- **Given** que un parqueadero tiene una cantidad conocida de espacios disponibles y el sistema está operativo,
-- **When** se registra correctamente la entrada de una bicicleta en ese parqueadero,
-- **Then** el sistema debe actualizar la cantidad de espacios disponibles del parqueadero correspondiente, reflejando la ocupación registrada.
+**Scenario 3 — Biciparqueadero alcanza el 100 % de su capacidad (Alternativo / borde)**
+> **Given** un biciparqueadero en el que solo queda $1$ cupo
+> **When** una bicicleta ocupa ese último espacio
+> **Then** el sistema fija el contador en $0$, muestra explícitamente *"Lleno (100 %)"* e impide valores negativos (`BR-01`, `BR-02`).
 
-#### AC-02 — Actualización después de una salida
+**Scenario 4 — Consistencia entre mapa y lista (Flujo Principal)**
+> **Given** una disponibilidad registrada para un biciparqueadero
+> **When** un estudiante u operador la consulta en el mapa y en la lista
+> **Then** ambas representaciones muestran la misma cifra de cupos para ese parqueadero (`BR-03`).
 
-- **Given** que un parqueadero tiene una cantidad conocida de espacios ocupados y el sistema está operativo,
-- **When** se registra correctamente la salida de una bicicleta,
-- **Then** el sistema debe actualizar la cantidad de espacios disponibles del parqueadero correspondiente, reflejando la liberación registrada.
+**Scenario 5 — Evento duplicado (Alternativo)**
+> **Given** que el sistema recibe de nuevo un evento de ingreso/salida ya procesado
+> **When** intenta procesarlo
+> **Then** no vuelve a aplicar su efecto sobre el conteo (`BR-04`).
 
-#### AC-03 — Consistencia entre mapa y lista
+**Scenario 6 — Pérdida de comunicación con el punto de parqueo (Excepción)**
+> **Given** un usuario consultando el mapa/listado de disponibilidad
+> **When** un biciparqueadero sufre una interrupción técnica o de red que impide conocer su ocupación en tiempo real
+> **Then** el sistema advierte que la información de ese biciparqueadero no está sincronizada (*"Sincronización interrumpida / Estado por confirmar"*) en vez de presentar como actual una cifra desactualizada.
 
-- **Given** que existe una disponibilidad registrada para un parqueadero,
-- **When** un estudiante u operador consulta esa información en el mapa y en la lista,
-- **Then** ambas representaciones deben mostrar una cantidad coherente de espacios disponibles para el mismo parqueadero.
+### 4.3 Use Case
 
-#### AC-04 — Actualización ante eventos sucesivos
+| Field | |
+|---|---|
+| **Use Case name** | Consultar y sincronizar disponibilidad de cupos en tiempo real |
+| **Actor** | Estudiante biciusuario y Operador de biciparqueadero (primarios); Punto de detección de ocupación / Gestión de sesiones del biciparqueadero (secundario) |
+| **Goal** | Visualizar en todo momento la cantidad exacta y actualizada de cupos libres en cada biciparqueadero, consistente entre mapa y lista, sin recargar manualmente. |
+| **Trigger** | El usuario abre la vista de consulta de biciparqueaderos, o se produce una variación física de ocupación (ingreso, salida o ajuste) en cualquier zona. |
+| **Precondition** | Los biciparqueaderos y sus capacidades máximas están registrados (`REQ-USR-008`) y los puntos de parqueo están activos. |
 
-- **Given** que se registran varias entradas o salidas de bicicletas en un parqueadero,
-- **When** el sistema procesa los eventos,
-- **Then** la disponibilidad debe reflejar el resultado de los eventos efectivamente registrados, sin omitir ni duplicar sus efectos.
+**Main Flow**
+1. El biciusuario u operador accede al mapa o listado de biciparqueaderos del campus.
+2. El sistema presenta para cada biciparqueadero su nombre, capacidad total, número exacto de cupos libres y estado de ocupación.
+3. Se registra un cambio de ocupación en un biciparqueadero (ingreso de bicicleta o retiro/finalización de sesión).
+4. El sistema verifica que el evento sea válido y no haya sido procesado previamente (`BR-04`).
+5. El sistema recalcula de inmediato los cupos libres ($\max(0, \text{Capacidad Total} - \text{Ocupación Actual})$).
+6. El sistema refleja automáticamente la nueva cifra en todas las pantallas abiertas (mapa y lista), sin recarga manual.
 
-#### AC-05 — Tratamiento de eventos duplicados
+**Alternative Flow**
+> - **A1 — 100 % de ocupación (Paso 5):** si el cálculo arroja $0$ cupos, el sistema marca el biciparqueadero como *"Lleno (100 %)"* en todas las pantallas activas.
+> - **A2 — Ajuste administrativo/conciliación (Paso 3):** si un operador concilia una anomalía (`REQ-USR-005`) o un administrador modifica la capacidad (`REQ-USR-008`), el sistema ejecuta el mismo recálculo inmediato y actualiza todas las vistas.
+> - **A3 — Evento repetido (Paso 4):** el sistema identifica que el evento ya fue procesado y evita aplicar su efecto de nuevo.
 
-- **Given** que el sistema recibe nuevamente un evento de entrada o salida que ya fue procesado,
-- **When** intenta procesarlo,
-- **Then** no debe aplicar nuevamente el efecto de ese evento sobre el conteo de disponibilidad.
+**Exception**
+> - **E1 — Falla de sincronización / pérdida de conexión (Pasos 3–6):** si un punto de parqueo deja de reportar, el sistema lo marca con *"Sincronización interrumpida / Estado por confirmar"* en lugar de garantizar que el último número sigue siendo exacto.
+> - **E2 — Intento de descuento por debajo de cero (Paso 5):** si por una anomalía se detecta un ingreso con el contador ya en $0$, el sistema mantiene el indicador en $0$ (*"Lleno"*) y registra la discrepancia para conciliación (`REQ-USR-005`).
 
-#### AC-06 — Eventos concurrentes
+**Postcondition**
+> Todas las pantallas de consulta activas muestran la misma cifra de cupos libres, coincidiendo con la ocupación física registrada en cada biciparqueadero.
 
-- **Given** que se producen dos o más eventos de entrada o salida en un mismo parqueadero en un intervalo concurrente,
-- **When** el sistema los procesa,
-- **Then** debe conservar un estado de disponibilidad consistente con los eventos válidamente registrados, sin perder ni duplicar sus efectos.
-
-#### AC-07 — Dependencia o procesamiento no disponible
-
-- **Given** que el sistema no puede recibir, procesar o confirmar un evento de entrada o salida,
-- **When** intenta actualizar la disponibilidad,
-- **Then** no debe presentar una modificación como confirmada si no puede verificarla, y debe identificar la condición pendiente de resolución.
-
-#### AC-08 — Anomalía de ocupación
-
-- **Given** que se identifica una discrepancia entre los eventos registrados y el estado de ocupación,
-- **When** el sistema procesa o presenta esa condición,
-- **Then** debe identificar la anomalía y evitar presentar un conteo no verificado como disponibilidad confirmada.
-
-#### AC-09 — Actualización en tiempo real
-
-- **Given** que se registra correctamente un evento de entrada o salida,
-- **When** el sistema actualiza la disponibilidad,
-- **Then** debe reflejar el cambio dentro del límite temporal establecido para el requisito.
-
-**Nota:** el valor cuantitativo del límite temporal y el punto exacto desde el cual se mide están pendientes de definición. Por tanto, este criterio todavía no puede considerarse completamente verificable.
-
-### Use Case
-
-- **Name:** Sincronizar la disponibilidad de espacios.
-- **Primary Actor:** Estudiante / operador.
-- **Supporting Actors/Systems:** Servicio o mecanismo de registro de entradas y salidas; servicio de gestión de disponibilidad; mapa de parqueaderos; lista de parqueaderos.
-- **Goal:** Mantener actualizada la disponibilidad de espacios a partir de los eventos de entrada y salida y presentarla consistentemente en el mapa y la lista de parqueaderos.
-- **Trigger:** Se registra una entrada o salida de bicicleta en un parqueadero, o el estudiante u operador consulta la disponibilidad.
-- **Preconditions:**
-  - Existe información de los parqueaderos y su capacidad.
-  - Los eventos de entrada y salida pueden asociarse con un parqueadero.
-  - El sistema dispone de información de ocupación para determinar la disponibilidad.
-  - Los componentes necesarios para procesar y consultar la disponibilidad están operativos.
-
-#### Main Flow
-
-1. Se registra un evento de entrada o salida de bicicleta.
-2. El sistema recibe el evento y determina el parqueadero al que corresponde.
-3. El sistema verifica que el evento sea válido y que no haya sido procesado previamente.
-4. El sistema aplica el efecto del evento sobre el estado de ocupación del parqueadero.
-5. El sistema actualiza la cantidad de espacios disponibles.
-6. El sistema pone la disponibilidad actualizada a disposición de las interfaces de consulta.
-7. El mapa y la lista presentan información coherente sobre la disponibilidad del parqueadero.
-8. El estudiante u operador consulta la información y puede utilizarla para decidir dónde estacionar.
-
-#### Alternative Flow
-
-- **A1 — Consulta sin eventos recientes:** el estudiante u operador consulta la disponibilidad y el sistema presenta el último estado registrado, siempre que pueda identificarse como información vigente.
-- **A2 — Evento repetido:** el sistema identifica que el evento ya fue procesado y evita aplicar nuevamente su efecto.
-- **A3 — Eventos concurrentes:** el sistema procesa los eventos aplicando las reglas de consistencia y conserva un estado coherente.
-- **A4 — Anomalía detectada:** el sistema identifica la discrepancia y aplica el procedimiento de reconciliación definido.
-
-#### Exception
-
-- **E1 — Evento no disponible:** el evento no puede recibirse o procesarse. El sistema no debe modificar el conteo como si el evento hubiera sido confirmado.
-- **E2 — Actualización incompleta:** el sistema no puede actualizar o verificar la disponibilidad. Debe identificar la condición y evitar presentar un resultado no confirmado.
-- **E3 — Inconsistencia entre interfaces:** el mapa y la lista no reflejan el mismo estado. La condición debe identificarse y resolverse sin considerar ambas representaciones como correctas.
-- **E4 — Reconciliación pendiente:** el sistema detecta una anomalía que no puede resolver automáticamente. La condición debe quedar identificada para su tratamiento.
-
-#### Postcondition
-
-- La disponibilidad del parqueadero refleja los eventos de entrada y salida válidamente registrados.
-- El mapa y la lista presentan información coherente sobre esa disponibilidad.
-- Los eventos repetidos no producen modificaciones duplicadas.
-- Las condiciones que impiden confirmar la disponibilidad quedan identificadas, sin presentar estados contradictorios como información confirmada.
-
-### Flow Diagram
+**Flow Diagram**
 
 ```mermaid
 flowchart TD
-    A([Inicio]):::mainflow --> B[Registrar entrada o salida de bicicleta]:::mainflow
-    B --> C[Recibir evento y determinar parqueadero]:::mainflow
-    C --> D{¿Evento válido y no procesado?}:::decision
+    A([Trigger: usuario consulta disponibilidad o cambia la ocupación física]) --> B["1. Mostrar cupos libres actuales por biciparqueadero"]
+    B --> C["2. Recibir evento de ingreso, salida o ajuste"]
+    C --> D{"¿Evento válido y no procesado? (BR-04)"}
+    D -- "Evento repetido" --> ALT3["ALTERNATIVA A3: no reaplicar el evento"]
+    ALT3 --> Z2
+    D -- "Punto no sincronizado" --> X["EXCEPCIÓN E1: mostrar 'Sincronización interrumpida'"]
+    X --> Z(["Postcondición: usuario informado sin datos engañosos"])
+    D -- "Sí" --> E["3. Recalcular: Cupos = max(0, Capacidad - Ocupación)"]
+    E --> F{"¿Cupos Libres <= 0?"}
+    F -- "Sí (= 0)" --> G["ALTERNATIVA A1 / EXCEPCIÓN E2: fijar en 0 y marcar 'Lleno (100%)'"]
+    F -- "No (> 0)" --> H["4. Mantener estado 'Disponible' con cifra exacta"]
+    G --> I["5. Actualizar mapa y lista de todos los usuarios al instante (BR-03)"]
+    H --> I
+    I --> Z2(["Postcondición: disponibilidad pública sincronizada con la ocupación real"])
 
-    D -->|Sí| E[Actualizar estado de ocupación]:::mainflow
-    E --> F[Actualizar cantidad de espacios disponibles]:::mainflow
-    F --> G[Publicar disponibilidad actualizada]:::mainflow
-    G --> H[Actualizar representación en mapa y lista]:::mainflow
-    H --> I{¿Información consistente?}:::decision
-    I -->|Sí| J[Disponibilidad lista para consulta]:::mainflow
-    I -->|No| K[Identificar inconsistencia y gestionar reconciliación]:::exception
-
-    D -->|Evento repetido| L[Evitar aplicar nuevamente el evento]:::alt
-    D -->|Evento inválido o no confirmable| M[Identificar condición y conservar estado confirmado]:::exception
-
-    J --> N([Fin]):::mainflow
-    K --> N
-    L --> N
-    M --> N
-
-    classDef mainflow fill:#dceeff,stroke:#2874a6,color:#123;
-    classDef decision fill:#e4dfec,stroke:#674ea7,color:#20124d;
-    classDef alt fill:#fff2cc,stroke:#bf9000,color:#332;
-    classDef exception fill:#f4cccc,stroke:#990000,color:#300;
+    classDef mainflow fill:#1E2761,color:#ffffff,stroke:#1E2761;
+    classDef alt fill:#F2A541,color:#1E2761,stroke:#F2A541;
+    classDef exception fill:#B3261E,color:#ffffff,stroke:#B3261E;
+    class B,C,E,H,I mainflow;
+    class G,ALT3 alt;
+    class X exception;
 ```
 
-----
+---
 
 ## 5. Traceability & Impact
 
-### Backward
+**Backward — why does this requirement exist?**
+> Evidencia (matriz `Requerimientos_Usuario_Bike_Guardian.xlsx`, fila REQ-USR-002; `5-requerimientos.docx` — *"KNOW: El objetivo central es monitorear la disponibilidad de cupos en los biciparqueaderos"*; condición de carrera en horas pico) → Necesidad: *"Conocer con certeza y en tiempo real cuántos cupos libres hay en cada biciparqueadero antes de dirigirse a él"* → `REQ-USR-002` (Historia de Usuario `HU-003`).
 
-> - **Evidence:** la matriz de requerimientos de usuario exige conteo exacto en tiempo real y consistencia entre el mapa y la lista de parqueaderos.
-> - **Need:** consultar información fiable y actualizada sobre la disponibilidad de espacios para decidir dónde estacionar.
-> - **Requirement:** `REQ-USR-002`.
-> - **Linked User Story:** `HU-003`.
+**Forward — what will this affect?**
+> `REQ-USR-002` → **Diseño:** modelo de estado de aforo por biciparqueadero (`BicycleParkingLot`), mecanismo de actualización de vistas en tiempo real y componentes de mapa/listado — ver `docs/design/01_Architectural_and_Detailed_Design.md` (componentes `PARKING`, `MAP_QUERY`, `TELEMETRY`) y `docs/design/02_Interaction_and_Data_Design.md` (Diagrama de Secuencia 1.2) → **Implementación:** servicio de cálculo de cupos, integración con eventos de `REQ-USR-003`/`REQ-USR-004`, conciliación de `REQ-USR-005` y capacidades de `REQ-USR-008`, y vistas para biciusuarios/operadores → **Pruebas:** concurrencia, idempotencia y actualización automática sin recarga, basadas en los Escenarios 1–6.
 
-### Forward
+**Impact Analysis — if this requirement changes, what else might need to change?**
+- [x] Business Rules
+- [x] Constraints
+- [x] Dependencies
+- [x] Risks
+- [x] Acceptance Criteria
+- [x] Estimate
+- [x] Priority
+- [x] Future Design
+- [x] Future Tests
 
-> **Design:**
->  - Definir la representación lógica del estado de ocupación y disponibilidad de cada parqueadero.
->  - Definir cómo se reciben, identifican y procesan los eventos de entrada y salida.
->  - Establecer reglas de consistencia para eventos concurrentes y repetidos.
->  - Definir cómo el mapa y la lista obtienen y presentan la disponibilidad.
->  - Definir el tratamiento y la reconciliación de anomalías de ocupación.
->  - Establecer el criterio temporal de actualización.
->
->**Implementation:**
->  - Implementar el procesamiento de eventos de entrada y salida.
->  - Implementar la actualización del estado de ocupación y la cantidad de espacios disponibles.
->  - Evitar efectos duplicados por eventos repetidos.
->  - Mantener consistencia ante eventos concurrentes.
->  - Integrar la disponibilidad con el mapa y la lista de parqueaderos.
->  - Gestionar las condiciones de error y las anomalías identificadas.
->
->**Tests:**
->  - Verificar la actualización de disponibilidad después de una entrada.
->  - Verificar la actualización de disponibilidad después de una salida.
->  - Comprobar consistencia entre mapa y lista.
->  - Comprobar el procesamiento de eventos sucesivos.
->  - Comprobar que eventos repetidos no alteren dos veces el conteo.
->  - Comprobar el comportamiento ante eventos concurrentes.
->  - Comprobar el comportamiento cuando no se puede procesar o confirmar un evento.
->  - Verificar la identificación y el tratamiento de anomalías.
->  - Medir la latencia de actualización cuando se defina el umbral temporal.
-
-### Related User Stories
-
->- `HU-003` — Historia de usuario vinculada directamente al requisito.
-
-### Related Requirements
-
->- `REQ-USR-005` — dependencia declarada en el documento original; relación funcional pendiente de contrastar.
->- `REQ-USR-008` — dependencia declarada en el documento original; relación funcional pendiente de contrastar.
->- `RNF-PRD-004` — dependencia no funcional declarada en el documento original; alcance pendiente de contrastar.
-
-### Impact Analysis
-
-- [x] **Afecta otros requisitos o historias:** depende de los eventos de entrada y salida y mantiene una relación declarada con REQ-USR-005 y REQ-USR-008. Sus definiciones deben revisarse para confirmar el impacto.
-- [x] **Afecta reglas de negocio o procesos operativos:** el conteo de disponibilidad depende del registro de entradas y salidas y del tratamiento de anomalías.
-- [ ] **Afecta privacidad, seguridad o tratamiento de datos:** no se identifica un impacto directo nuevo a partir de la información disponible. Debe revisarse si los eventos contienen datos identificables de estudiantes.
-- [x] **Afecta interfaces o integraciones:** el mapa y la lista deben reflejar la misma disponibilidad; también existe dependencia de los mecanismos que proporcionan los eventos de acceso.
-- [x] **Afecta datos persistidos o migraciones:** requiere mantener o consultar información de ocupación, eventos y disponibilidad. Las modificaciones concretas del modelo de datos están pendientes de diseño.
-- [x] **Requiere actualización de ADRs:** deben revisarse las decisiones relacionadas con procesamiento de eventos, consistencia, actualización de interfaces y reconciliación, si existen ADRs que las documenten.
-- [x] **Requiere pruebas de regresión:** cualquier cambio en el procesamiento de entradas y salidas o en la disponibilidad puede afectar la información mostrada en el mapa y la lista.
-
-### Impact Analysis — Consideraciones de cambio
-
->Una modificación en la definición de «tiempo real», las reglas de procesamiento de eventos, el conteo de ocupación o la consistencia entre mapa y lista puede afectar los criterios de aceptación, el diseño, la implementación y las pruebas.
->
->Los cambios en el registro de entradas y salidas también deben evaluarse frente a los requisitos que producen o consumen esos eventos, especialmente `REQ-USR-005` y `REQ-USR-008`.
+> Si cambia la forma de contabilizar la ocupación (p. ej. reservar cupos anticipadamente mientras el ciclista va en ruta en vez de descontarlos solo al estacionar), cambiarían las **Reglas de Negocio** (`BR-01`), los **Criterios de Aceptación**, los **Riesgos** de condición de carrera, las **Dependencias** con el ruteo (`REQ-USR-006`, `REQ-USR-007`), el **Diseño Futuro** y las **Pruebas**.
 
 ---
-## 6. Validation
 
-### Quality Gate
+## 6. Validation — Quality Gate
 
-- [x] **Valid:** expresa una necesidad respaldada por la matriz: mantener un conteo exacto de disponibilidad en tiempo real y consistencia entre mapa y lista.
-- [ ] **Clear / Unambiguous:** el comportamiento general está definido, pero «tiempo real», «actualizada» y las reglas para eventos concurrentes requieren umbrales y condiciones explícitas.
-- [x] **Atomic:** describe una capacidad coherente: mantener y presentar la disponibilidad de espacios a partir de eventos de entrada y salida. La actualización del conteo y su representación en las interfaces son partes del mismo resultado funcional.
-- [x] **Necessary:** permite tomar decisiones de estacionamiento con información fiable y evita que el usuario se base en datos contradictorios o desactualizados.
-- [ ] **Feasible:** la viabilidad depende de las decisiones sobre recepción de eventos, consistencia, concurrencia, interfaces y reconciliación. También debe verificarse la exigencia temporal.
-- [ ] **Verifiable:** los criterios propuestos permiten diseñar pruebas observables, pero el cumplimiento de «tiempo real» no puede medirse objetivamente hasta definir un umbral y un método de medición.
-- [ ] **Consistent:** no se ha contrastado todavía la relación funcional con REQ-USR-005, REQ-USR-008 y RNF-PRD-004 ni con las decisiones arquitectónicas aprobadas.
-- [ ] **Complete enough:** se han concretado los escenarios principales, pero siguen pendientes las reglas de precedencia, duplicidad, anomalías, latencia y disponibilidad no confirmada.
-- [x] **Traceable:** conserva el vínculo con la evidencia de la matriz y la historia de usuario HU-003, además de las dependencias declaradas en el documento original.
+- [x] **Valid?** Responde a la necesidad central confirmada en la matriz y la documentación del proyecto.
+- [ ] **Clear / Unambiguous?** La actualización automática y la regla de cálculo son claras, pero falta cerrar con los interesados el umbral máximo de latencia tolerable, la regla de concurrencia y la visualización ante pérdida temporal de conexión.
+- [x] **Atomic?** Se enfoca en el cálculo, sincronización y visualización consistente (mapa+lista) de cupos, delegando ruteo (`REQ-USR-006`/`007`) y alertas de seguridad (`REQ-USR-003`) a sus propios requisitos.
+- [x] **Necessary?** Indispensable; sin sincronización de cupos en tiempo real se incumple el propósito principal de **BikeGuardian**.
+- [ ] **Feasible?** La sincronización hacia las pantallas es factible, pero la exactitud frente a la ocupación física real requiere validar en terreno el manejo de bicicletas no registradas y oclusiones.
+- [x] **Verifiable?** Verificable contrastando el conteo físico contra el número mostrado y comprobando que cambie sin recargar la página.
+- [x] **Consistent?** Consistente con el diferimiento de `REQ-USR-001` (`ADR-0009`) y con `REQ-USR-003`, `REQ-USR-004`, `REQ-USR-005`, `REQ-USR-006`, `REQ-USR-007`, `REQ-USR-008`.
+- [ ] **Complete enough?** Quedan preguntas abiertas (Sección 2) sobre latencia, concurrencia, duplicidad y disponibilidad no confirmada.
+- [x] **Traceable?** Todos los elementos provienen de la matriz y los documentos del proyecto sin inventar políticas no declaradas.
 
-### Estado de validación
+> **Nota de auditoría (Quality Gate):** se mantienen sin marcar **Clear/Unambiguous**, **Feasible** y **Complete enough** hasta resolver las preguntas abiertas (re-especificar en Clase 9) y validar en terreno el margen de precisión del conteo físico (re-elicitar en Clase 8).
 
-**Draft — En revisión.**
-
-El requisito cuenta con una estructura documental desarrollada, reglas de negocio propuestas, criterios de aceptación específicos, un caso de uso, trazabilidad e identificación de impactos.
-
-No se considera formalmente aprobado. Antes de avanzar a una validación definitiva deben resolverse las preguntas abiertas, contrastarse las dependencias con sus documentos fuente y acordarse las condiciones medibles de actualización en tiempo real.
-
-La definición técnica de mecanismos de detección, procesamiento, sincronización y reconciliación corresponde a las etapas de diseño y a las decisiones arquitectónicas pertinentes.
+<!--
+NOTA DE CONSOLIDACIÓN (CL-02): Este archivo es el REQ-USR-002 canónico. Reemplaza y fusiona
+el antiguo duplicado `REQ_USER_002.md` (eliminado), alineando el título y los criterios con la
+Matriz de Requerimientos de Usuario. Historia de usuario vinculada: HU-003.
+-->

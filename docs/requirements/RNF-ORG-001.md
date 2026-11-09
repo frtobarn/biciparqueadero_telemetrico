@@ -1,6 +1,11 @@
-# RNF-ORG-001 — Privacidad y minimización de datos personales
+# RNF-ORG-001 — Protección de identidad y no rastreo individual
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-001, HU-002, HU-004 |
 
 ## 1. Overview
 
@@ -64,21 +69,21 @@ REQ-USR-003; REQ-USR-005; REQ-USR-009; RNF-ORG-002
 
 ### Acceptance Criteria
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+**Escenario normal — Conteo sin retención de imágenes identificables**
+- **Dado** el procesamiento de ocupación por visión local en el nodo de borde,
+- **Cuando** el sistema estima la ocupación de un biciparqueadero,
+- **Entonces** solo transmite/almacena la cifra de ocupación y **no retiene** grabaciones, cuadros de video ni datos que permitan identificar rostros o transeúntes (los cuadros se destruyen en el nodo).
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+**Escenario alternativo — Datos de horario disociados**
+- **Dado** que un estudiante registra o sincroniza su horario,
+- **Cuando** el sistema lo procesa,
+- **Entonces** conserva únicamente los datos mínimos (día, hora, edificio) sin permitir reconstruir el historial de movimientos identificable de una persona.
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+> Meta cuantificable (matriz, RNF-ORG-001): datos de horarios y rutinas disociados/anonimizados; el conteo visual procesa únicamente disponibilidad de cupos sin retener grabaciones de rostros o transeúntes. Conforme a la Ley 1581 de 2012 (Habeas Data) y políticas de la UNAL.
 
 ### Use Case
 
-- **Name:** Privacidad y minimización de datos personales
+- **Name:** Protección de identidad y no rastreo individual
 - **Primary Actor:** Estudiante / comunidad universitaria
 - **Goal:** Proteger la privacidad de usuarios y terceros.
 - **Trigger:** El actor inicia la acción relacionada con el requisito.

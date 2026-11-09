@@ -1,6 +1,11 @@
-# RNF-PRD-002 — Frecuencia de verificación y plazo de alerta
+# RNF-PRD-002 — Oportunidad en alertas de seguridad y cupos
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-002, HU-003 |
 
 ## 1. Overview
 
@@ -64,21 +69,21 @@ REQ-USR-003; RNF-PRD-003
 
 ### Acceptance Criteria
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+**Escenario normal — Alerta dentro del plazo tras 3 fallos**
+- **Dado** una sesión de monitoreo activa, lector operativo y servicio de notificaciones disponible,
+- **Cuando** la bicicleta no se detecta en **tres** comprobaciones consecutivas (umbral de `REQ-USR-003`),
+- **Entonces** el sistema inicia el envío de la alerta al estudiante en **≤ 10 segundos** desde que se confirma el tercer fallo.
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+**Escenario alternativo — Intervalo configurable**
+- **Dado** la configuración del sistema,
+- **Cuando** un responsable ajusta el intervalo de verificación,
+- **Entonces** el valor es configurable y su valor inicial es **30 segundos**, sin modificar la lógica central.
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+> Meta cuantificable (matriz, RNF-PRD-002): verificación periódica configurable (inicialmente cada 30 s) y envío de alerta al usuario en máximo 10 s tras 3 ausencias consecutivas, siempre que el servicio esté disponible.
 
 ### Use Case
 
-- **Name:** Frecuencia de verificación y plazo de alerta
+- **Name:** Oportunidad en alertas de seguridad y cupos
 - **Primary Actor:** Estudiante
 - **Goal:** Recibir alertas oportunas y adaptar la frecuencia de monitoreo.
 - **Trigger:** El actor inicia la acción relacionada con el requisito.

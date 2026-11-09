@@ -1,10 +1,12 @@
-# REQ-USR-003 — Supervisión de presencia de la bicicleta y alerta por posible ausencia no autorizada
+# REQ-USR-003 — Alerta temprana por retiro o ausencia no autorizada
 | | |
 |---|---|
 | **Status** | Draft |
 | **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez|
-| **Date** | 12/11/2026 |
+| **Date** | 2026-11-08 |
 | **Linked User Story / AC** | HU-002 |
+
+> **Requisito capstone del proyecto.** Absorbe el inicio y cierre de la custodia de la bicicleta, dado que `REQ-USR-001` (validación de acceso en portería) queda diferido para la Entrega Final (ver `ADR-0009`).
 
 
 ## 1. Overview
@@ -16,7 +18,9 @@
 >(Clasificado con el Filtro de Tecnología Perfecta del curso: aun con una computadora perfecta, velocidad infinita, memoria ilimitada y cero fallos, el estudiante seguiría necesitando iniciar la custodia de su bicicleta, saber si sigue presente, recibir una alerta oportuna ante una posible ausencia no autorizada y cerrar el monitoreo al retirarse. Por eso sigue siendo funcional.)*
 
 **Source / Evidence**
-> Solicitud del cliente simulado (REQ-01 / UH-2) y documento base de historias de usuario (3-user-stories-ia-assist.docx). La evidencia describe el flujo de registro de la bicicleta, la generación de un identificador único y temporal de sesión, las verificaciones periódicas de presencia, la alerta tras tres intentos consecutivos fallidos y la solicitud de salida para desactivar alertas.
+> Matriz de Requerimientos de Usuario (`Requerimientos_Usuario_Bike_Guardian.xlsx`, hoja «1. Req. Funcionales (HU)», fila REQ-USR-003, Prioridad 1 - Crítica / Must Have): *"Como estudiante biciusuario, quiero recibir una notificación de alerta inmediata si mi bicicleta deja de ser detectada mientras mi sesión de parqueo sigue activa, para reaccionar a tiempo ante un posible retiro no autorizado"*. Historia de Usuario `HU-002` y documento base `3-user-stories-ia-assist.docx`. La evidencia describe el flujo de registro de la bicicleta, la generación de un identificador único y temporal de sesión, las verificaciones periódicas de presencia, la alerta tras tres intentos consecutivos fallidos y la solicitud de salida para desactivar alertas.
+>
+> *(Origen histórico: este requisito consolida el antiguo artefacto legacy `REQ-01 / UH-2` del set de documentos previo —hoy conservado solo como respaldo en `delete/docs/`—, ahora reescrito bajo el esquema de IDs vigente de la matriz: `REQ-USR-003` / `HU-002`.)*
 
 **Need**
 > Saber si la bicicleta continúa presente en la zona de parqueo y recibir una alerta oportuna cuando deje de detectarse sin autorización, evitando falsas alarmas una vez que el estudiante finaliza voluntariamente la sesión de monitoreo.
@@ -228,7 +232,7 @@ flowchart TD
 ## 5. Traceability & Impact
 
 **Backward — why does this requirement exist?**
-> Evidencia en la solicitud del cliente simulado (REQ-01 / UH-2) y en la historia de usuario del proyecto: el estudiante necesita saber si su bicicleta sigue presente en el biciparqueadero y recibir una alerta inmediata si deja de detectarse sin autorización. El requisito también recoge la obligación de cerrar el monitoreo voluntariamente al retirarse, integrando el inicio y cierre de custodia bajo un único flujo funcional.
+> Evidencia en la Matriz de Requerimientos de Usuario (fila REQ-USR-003) y en la Historia de Usuario `HU-002` del proyecto: el estudiante necesita saber si su bicicleta sigue presente en el biciparqueadero y recibir una alerta inmediata si deja de detectarse sin autorización. El requisito también recoge la obligación de cerrar el monitoreo voluntariamente al retirarse (`REQ-USR-004`), integrando el inicio y cierre de custodia bajo un único flujo funcional dado el diferimiento de `REQ-USR-001` (`ADR-0009`).
 
 **Forward — what will this affect?**
 > Esta necesidad impactará el diseño de la máquina de estados de la sesión de monitoreo, el servicio de verificaciones periódicas, el contador de fallos y el módulo de notificaciones. También influirá en la implementación de la capa de sesión, el manejo de errores de lectura y las pruebas de aceptación automatizadas.

@@ -1,6 +1,6 @@
-# REQ-USR-006 — Recomendar parqueadero según la próxima clase
+# REQ-USR-006 — Recomendación de biciparqueadero según próxima clase
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+> **STUB — Pendiente de especificación.** Prioridad **2 - Alta (Should Have)** según la Matriz de Requerimientos de Usuario (`Requerimientos_Usuario_Bike_Guardian.xlsx`, hoja 1, fila REQ-USR-006). Historia de usuario: `HU-001`. Fuera del alcance de reconciliación de esta iteración (ver `docs/changelog/CL-13`). Debe completarse con la plantilla `docs/templates/Requirement_Template.md` usando la historia y los 3 criterios de aceptación de la matriz antes de su validación formal.
 
 ## 1. Overview
 

@@ -1,0 +1,8 @@
+BIKE GUARDIAN - RESUMEN DE COBERTURA Y PRIORIZACIÓN DE REQUERIMIENTOS,,,,
+Distribución por Nivel de Importancia y Tipo de Requerimiento,,,,
+,,,,
+Nivel de Prioridad,Req. Funcionales (HU),Req. No Funcionales (RNF),Total Requerimientos,% del Backlog
+1 - Crítica (Must Have),5,4,9,50.0%
+2 - Alta (Should Have),3,4,7,38.9%
+3 - Media (Could Have),2,0,2,11.1%
+Total General,10,8,18,100.0%

@@ -1,6 +1,11 @@
-# RNF-PRD-003 — Diferenciación de fallos técnicos y ausencia de bicicleta
+# RNF-PRD-003 — Prevención de falsas alarmas por fallos técnicos
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-002, HU-004 |
 
 ## 1. Overview
 
@@ -64,21 +69,21 @@ REQ-USR-003; REQ-USR-004; REQ-USR-005; RNF-PRD-002
 
 ### Acceptance Criteria
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+**Escenario normal — Fallo de sensor no genera alerta de robo**
+- **Dado** una sesión activa y un fallo técnico o caída de comunicación del punto de lectura,
+- **Cuando** el sistema deja de recibir lecturas por esa causa,
+- **Entonces** registra «Error de lectura», **no incrementa** el contador de ausencias y emite **0 alertas** de retiro no autorizado atribuibles al fallo técnico.
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+**Escenario alternativo — Una sola notificación por incidente**
+- **Dado** un incidente de posible ausencia ya notificado,
+- **Cuando** persiste la condición sin cambio de estado,
+- **Entonces** el sistema emite **como máximo 1** notificación inicial por incidente hasta que el estado del incidente cambie.
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+> Meta cuantificable (matriz, RNF-PRD-003): 0 alertas de robo durante caídas de comunicación de sensores; máximo 1 notificación inicial por incidencia hasta que cambie el estado.
 
 ### Use Case
 
-- **Name:** Diferenciación de fallos técnicos y ausencia de bicicleta
+- **Name:** Prevención de falsas alarmas por fallos técnicos
 - **Primary Actor:** Estudiante / operador
 - **Goal:** Evitar falsas alarmas y notificaciones repetidas.
 - **Trigger:** El actor inicia la acción relacionada con el requisito.

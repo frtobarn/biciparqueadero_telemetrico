@@ -1,6 +1,13 @@
-# RNF-PRD-001 — Tiempo de validación de acceso
+# RNF-PRD-001 — Agilidad en validación de acceso físico
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-002 |
+
+> **Nota:** la meta de ≤ 1,5 s aplica a la validación de acceso de `REQ-USR-001`, que queda **diferido** para la Entrega Final (ver `ADR-0009`). Este RNF se especifica y conserva como meta de calidad para la iteración donde se implemente el acceso en portería; en esta entrega no se ejercita.
 
 ## 1. Overview
 
@@ -64,21 +71,21 @@ REQ-USR-001; RNF-PRD-004
 
 ### Acceptance Criteria
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+**Escenario normal — Validación dentro del umbral**
+- **Dado** un punto de control operativo y una bicicleta identificada bajo condiciones operativas acordadas,
+- **Cuando** se mide el tiempo entre la presentación de la identificación y la autorización del paso sobre una muestra representativa de validaciones,
+- **Entonces** al menos el **99 %** de las validaciones se completan en **≤ 1,5 segundos**.
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+**Escenario alternativo / excepción — Dependencia no disponible**
+- **Dado** que un componente requerido para la validación no está disponible o excede el umbral,
+- **Cuando** ocurre la validación,
+- **Entonces** el sistema no declara un acceso autorizado sin confirmarlo e informa la condición, sin contabilizar ese evento como validación exitosa dentro del percentil comprometido.
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+> Meta cuantificable (matriz, RNF-PRD-001): tiempo de respuesta ≤ 1,5 s en el 99 % de las validaciones de acceso, bajo las condiciones operativas acordadas.
 
 ### Use Case
 
-- **Name:** Tiempo de validación de acceso
+- **Name:** Agilidad en validación de acceso físico
 - **Primary Actor:** Biciusuario
 - **Goal:** Obtener una respuesta rápida y predecible en el acceso.
 - **Trigger:** El actor inicia la acción relacionada con el requisito.

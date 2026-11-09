@@ -1,6 +1,6 @@
-# REQ-USR-010 — Sobrescribir manualmente el destino del día
+# REQ-USR-010 — Cambio rápido de destino diario (Anulación manual)
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+> **STUB — Pendiente de especificación.** Prioridad **3 - Media (Could Have)** según la Matriz de Requerimientos de Usuario (`Requerimientos_Usuario_Bike_Guardian.xlsx`, hoja 1, fila REQ-USR-010). Historia de usuario: `HU-001`. Fuera del alcance de reconciliación de esta iteración (ver `docs/changelog/CL-13`). Debe completarse con la plantilla `docs/templates/Requirement_Template.md` usando la historia y los 3 criterios de aceptación de la matriz antes de su validación formal.
 
 ## 1. Overview
 
