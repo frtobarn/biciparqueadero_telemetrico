@@ -66,9 +66,9 @@
 > **Para** tener constancia de mi ingreso y conocer oportunamente incidentes durante la estancia.
 
 #### Requerimientos Funcionales (Lo que el software DEBE hacer)
-* **REQ-USR-001:** Validar el acceso, iniciar custodia, confirmar el registro y evitar estancias activas simultáneas de una bicicleta en parqueaderos distintos.
-* **REQ-USR-003:** Alertar ante tres fallos consecutivos dentro del umbral temporal definido, evitando alertas falsas si la bicicleta vuelve a detectarse antes del umbral.
-* **REQ-USR-004:** Permitir finalizar la estancia, desactivar alertas, confirmar el cierre y liberar el espacio.
+* **REQ-USR-001:** _(Diferido — fuera de alcance de la Entrega Final, ver `ADR-0009`.)_ Validar el acceso, iniciar custodia, confirmar el registro y evitar estancias activas simultáneas de una bicicleta en parqueaderos distintos. **En esta entrega, el inicio y cierre de custodia se manejan mediante `REQ-USR-003` y `REQ-USR-004`**; no se implementa el control de acceso en portería.
+* **REQ-USR-003:** Alertar ante tres fallos consecutivos dentro del umbral temporal definido, evitando alertas falsas si la bicicleta vuelve a detectarse antes del umbral. Absorbe el **inicio** de la sesión de custodia.
+* **REQ-USR-004:** Permitir finalizar la estancia, desactivar alertas, confirmar el cierre y liberar el espacio. Absorbe el **cierre** de la custodia.
 
 #### Requerimientos No Funcionales (Las restricciones)
 * **RNF-PRD-001:** Validación de acceso ≤1,5 s en al menos el 99 % de validaciones.

@@ -1,6 +1,11 @@
-# RNF-ORG-003 — Tolerancia a conectividad inestable del campus
+# RNF-ORG-003 — Operación resiliente ante conectividad inestable del campus
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-001, HU-005 |
 
 ## 1. Overview
 
@@ -64,21 +69,21 @@ REQ-USR-008; REQ-USR-009; RNF-PRD-004
 
 ### Acceptance Criteria
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+**Escenario normal — Horario disponible localmente sin conexión**
+- **Dado** un horario previamente cargado en el teléfono del usuario,
+- **Cuando** la conectividad del campus se vuelve intermitente o se pierde,
+- **Entonces** el horario permanece **disponible localmente** y se sincroniza cuando la conexión se restablece, sin bloquear el servicio general.
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+**Escenario alternativo — Alta de parqueadero sin degradar la respuesta**
+- **Dado** una operación administrativa de alta de un biciparqueadero,
+- **Cuando** se ejecuta,
+- **Entonces** **no degrada** el tiempo de respuesta de las funciones operativas (consulta de cupos, monitoreo).
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+> Meta cuantificable (matriz, RNF-ORG-003): la carga de horarios opera localmente en el teléfono antes de sincronizar; la incorporación de nuevos biciparqueaderos no degrada el tiempo de respuesta.
 
 ### Use Case
 
-- **Name:** Tolerancia a conectividad inestable del campus
+- **Name:** Operación resiliente ante conectividad inestable del campus
 - **Primary Actor:** Estudiante / administrador
 - **Goal:** Mantener funciones relevantes ante conectividad intermitente y cambios administrativos.
 - **Trigger:** El actor inicia la acción relacionada con el requisito.

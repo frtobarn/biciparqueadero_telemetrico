@@ -1,10 +1,12 @@
-# REQ-USR-001 — Validar acceso rápido e iniciar custodia
+# REQ-USR-001 — Validación de acceso ágil e inicio de custodia
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Diferido — fuera de alcance de la Entrega Final (ver `ADR-0009`) |
 | **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez|
-| **Date** | 12/11/2026 |
+| **Date** | 2026-11-08 |
 | **Linked User Story / AC** | HU-002 |
+
+> **⚠️ Requisito diferido.** `REQ-USR-001` (validación de acceso en portería) queda **fuera del alcance de la Entrega Final** por el plazo disponible y la ausencia de hardware de portería (ver `ADR-0009`). **No se elimina**: sigue siendo una necesidad válida de la matriz, marcada para una iteración posterior. El **inicio de la custodia** de la bicicleta se maneja en esta entrega mediante `REQ-USR-003` (inicio de monitoreo) y su **cierre** mediante `REQ-USR-004`. El título se alineó al de la Matriz de Requerimientos de Usuario.
 
 ## 1. Overview
 

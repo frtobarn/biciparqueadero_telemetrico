@@ -1,42 +1,60 @@
 Entregables:
 
+    NOTA: La carpeta "delete/docs/" es el RESPALDO HISTORICO del set de documentos previo
+    (esquema legacy: REQ-01, RF-xx, RNF-xx, UH-2, ADR con prefijo "ADR-"). NO borrar.
+    El set vigente vive en "docs/" (esquema: REQ-USR-xxx, RNF-PRD/ORG-xxx, HU-xxx, ADR sin prefijo).
+
     - ADR
 
         + Plantilla: docs/templates/adr_template.md
 
-            - Actualizado(github): delete/docs/ADR-0001-nodos-edge-raspberry-pi.md
-            - Actualizado(github): delete/docs/ADR-0002-frontend-react-pwa.md
-            - Actualizado(github): delete/docs/ADR-0003-backend-nodejs.md
-            - Actualizado(github): delete/docs/ADR-0004-base-datos-mongodb.md
-            - Actualizado(github): delete/docs/ADR-0005-infraestructura-cloud.md
-            - Actualizado(github): delete/docs/ADR-0006-integracion-rfid-edge.md
-            - Actualizado(github): delete/docs/ADR-0007-panel-admin.md
-            - Actualizado(github): delete/docs/ADR-0008-edge-observations-cloud-monitoring.md
+            - Entregado(github): docs/decisions/0001-nodos-edge-raspberry-pi.md        (respaldo: delete/docs/decisions/ADR-0001-nodos-edge-raspberry-pi.md)
+            - Entregado(github): docs/decisions/0002-frontend-react-pwa.md            (respaldo: delete/docs/decisions/ADR-0002-frontend-react-pwa.md)
+            - Entregado(github): docs/decisions/0003-backend-nodejs.md                (respaldo: delete/docs/decisions/ADR-0003-backend-nodejs.md)
+            - Entregado(github): docs/decisions/0004-base-datos-mongodb.md            (respaldo: delete/docs/decisions/ADR-0004-base-datos-mongodb.md)
+            - Entregado(github): docs/decisions/0005-infraestructura-cloud.md         (respaldo: delete/docs/decisions/ADR-0005-infraestructura-cloud.md)
+            - Entregado(github): docs/decisions/0006-integracion-rfid-edge.md         (respaldo: delete/docs/decisions/ADR-0006-integracion-rfid-edge.md)
+            - Entregado(github): docs/decisions/0007-panel-admin.md                   (respaldo: delete/docs/decisions/ADR-0007-panel-admin.md)
+            - Entregado(github): docs/decisions/0008-edge-observations-cloud-monitoring.md  (traido del respaldo en CL-04)
+            - Entregado(github): docs/decisions/0009-req-usr-001-fuera-de-alcance.md  (nuevo en CL-04: difiere REQ-USR-001)
 
     - docs/tasks/tasks_descriptions/Oct6_Final_Activity_Requirements_Engineering (Oct 6)
 
         + Plantilla: docs/templates/Requirement_Template.md
-        
-            - Entregado(github): docs/requirements/REQ_USER_002.md
-            - Actualizado(github): delete/docs/REQ_USER_002.md
-            
-            - Entregado(github): docs/requirements/REQ_USER_003.md
-            - Actualizado(github): delete/docs/REQ_USER_003.md
 
-    - docs/tasks/tasks_descriptions/Oct15-Design-Activity-1-Architectural-&-Detailed-Design (Oct 15)
+            - Entregado(github): docs/requirements/REQ-USR-002.md  (capstone consolidado en CL-02; respaldo: delete/docs/requirements/REQ_USR_002.md)
+            - Entregado(github): docs/requirements/REQ-USR-003.md  (capstone, alineado en CL-03; respaldo: delete/docs/requirements/REQ_USR_003.md y delete/docs/requirements/REQ-01.md)
+
+    - docs/tasks/tasks_descriptions/Oct15_Design_Activity_1_Architectural_&_Detailed_Design (Oct 15)
 
         + Plantilla: docs/templates/Design_Deliverable_1_Template.md
-            
-            - Entregado(github): docs/design/01_Architectural_and_Detailed_Design.md
-            - Actualizado(github): delete/docs/01_Architectural_and_Detailed_Design.md
+
+            - Entregado(github): docs/design/01_Architectural_and_Detailed_Design.md  (IDs reconciliados en CL-06; firma processValidated en CL-08; respaldo: delete/docs/design/01_Architectural_and_Detailed_Design.md)
 
     - docs/tasks/tasks_descriptions/Oct19_Design_Activity_2_Architectural_&_Detailed_Design (Oct 19)
 
         + Plantilla: docs/templates/Design_Deliverable_2_Template.md
-        
-            - Borrador(github) delete/docs/02_Interaction_and_Data_Design.md
+
+            - Entregado(github): docs/design/02_Interaction_and_Data_Design.md  (IDs reconciliados en CL-07; respaldo: delete/docs/design/02_Interaction_and_Data_Design.md)
 
     - docs/tasks/tasks_descriptions/Oct21_AI_Assisted_Engineering_Challenge (Oct 21)
 
-        + Plantilla:
+        + Plantilla: (pendiente) usar Class15_AI_Decision_Log_Template.md (archivo complementario de la actividad)
 
+        + Entregables requeridos por la actividad (una entrega por equipo):
+            - Parte A: primer prompt, primera respuesta relevante, prompt refinado, respuesta revisada y Registro de Decisiones de IA (AI Decision Log).
+            - Parte B: artefacto propio desinfectado (p. ej. REQ-USR-003 o el contrato de interfaz del Entregable 2),
+                       interaccion relevante con la IA y Registro de Decisiones con al menos 3 entradas.
+            - Reflexion (150-250 palabras): en que ayudo la IA, que supuestos/riesgos requirieron verificacion humana,
+                       y que decisiones siguieron siendo responsabilidad del equipo.
+            - Opcional: enlace a cualquier artefacto del proyecto modificado, su version anterior y la evidencia del cambio.
+        + Ubicacion sugerida de entrega: docs/tasks/tasks_descriptions/Oct21_AI_Assisted_Engineering_Challenge/
+          (pendiente de crear cuando se realice la actividad)
+
+
+Reconciliacion documental (ver docs/changelog/ para el detalle, CL-01..CL-13):
+    - Esquema de IDs unificado al de la Matriz de Requerimientos de Usuario (docs/requirements/Requerimientos_Usuario_Bike_Guardian.xlsx).
+    - Duplicado REQ_USER_002.md eliminado; REQ-USR-002.md es canonico.
+    - REQ-USR-001 DIFERIDO para la Entrega Final (no se implementa porteria), ver ADR-0009.
+    - 8 RNF y REQ-USR-004/005/008 completados desde la matriz.
+    - REQ-USR-006/007/009/010 permanecen como stubs anotados (Should/Could).

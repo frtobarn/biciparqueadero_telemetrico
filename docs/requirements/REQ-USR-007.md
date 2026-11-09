@@ -1,6 +1,6 @@
-# REQ-USR-007 — Reencaminar cuando el parqueadero recomendado se llena
+# REQ-USR-007 — Desvío oportuno ante llenado repentino de cupos
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+> **STUB — Pendiente de especificación.** Prioridad **2 - Alta (Should Have)** según la Matriz de Requerimientos de Usuario (`Requerimientos_Usuario_Bike_Guardian.xlsx`, hoja 1, fila REQ-USR-007). Historia de usuario: `HU-001`. Fuera del alcance de reconciliación de esta iteración (ver `docs/changelog/CL-13`). Debe completarse con la plantilla `docs/templates/Requirement_Template.md` usando la historia y los 3 criterios de aceptación de la matriz antes de su validación formal.
 
 ## 1. Overview
 

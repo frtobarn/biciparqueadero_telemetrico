@@ -1,6 +1,11 @@
-# RNF-PRD-005 — Comprensibilidad de estados y facilidad de cambio de destino
+# RNF-PRD-005 — Estados comprensibles y operación sin fricción
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-001, HU-002 |
 
 ## 1. Overview
 
@@ -64,21 +69,21 @@ REQ-USR-003; REQ-USR-004; REQ-USR-010
 
 ### Acceptance Criteria
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+**Escenario normal — Estados legibles**
+- **Dado** una sesión de monitoreo,
+- **Cuando** el usuario consulta su estado,
+- **Entonces** se muestra con etiquetas comprensibles en lenguaje cotidiano: **«En monitoreo», «Posible ausencia detectada», «Error de lectura», «Monitoreo finalizado»**.
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+**Escenario alternativo — Cambio de destino en ≤ 2 toques**
+- **Dado** la recomendación de parqueo del día,
+- **Cuando** el usuario quiere cambiar su destino del día,
+- **Entonces** puede hacerlo en un **máximo de 2 interacciones (toques)** sin alterar su horario regular.
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+> Meta cuantificable (matriz, RNF-PRD-005): uso exclusivo de estados legibles («En monitoreo», «Posible ausencia detectada», «Error de lectura», «Monitoreo finalizado») y cambio de destino en máximo 2 toques.
 
 ### Use Case
 
-- **Name:** Comprensibilidad de estados y facilidad de cambio de destino
+- **Name:** Estados comprensibles y operación sin fricción
 - **Primary Actor:** Estudiante
 - **Goal:** Comprender el estado de la bicicleta/parqueadero y corregir el destino sin esfuerzo excesivo.
 - **Trigger:** El actor inicia la acción relacionada con el requisito.

@@ -1,6 +1,11 @@
-# RNF-PRD-004 — Disponibilidad del servicio en horario operativo
+# RNF-PRD-004 — Continuidad del servicio en horario universitario
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-001, HU-002, HU-003, HU-004, HU-005 |
 
 ## 1. Overview
 
@@ -64,21 +69,21 @@ REQ-USR-001; REQ-USR-002; REQ-USR-006; REQ-USR-007; REQ-USR-008
 
 ### Acceptance Criteria
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+**Escenario normal — Disponibilidad mínima en horario operativo**
+- **Dado** el horario hábil de operación de los biciparqueaderos,
+- **Cuando** se mide la disponibilidad del servicio de control de acceso y consulta de cupos a lo largo de ese periodo,
+- **Entonces** la disponibilidad es **≥ 99 %**, excluyendo las ventanas de mantenimiento previamente definidas y comunicadas.
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+**Escenario alternativo — Mantenimiento programado**
+- **Dado** una ventana de mantenimiento comunicada,
+- **Cuando** el servicio se interrumpe durante esa ventana,
+- **Entonces** ese tiempo **no** cuenta contra el objetivo del 99 %.
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+> Meta cuantificable (matriz, RNF-PRD-004): disponibilidad mínima del 99 % durante el horario hábil de operación, excluyendo mantenimientos programados.
 
 ### Use Case
 
-- **Name:** Disponibilidad del servicio en horario operativo
+- **Name:** Continuidad del servicio en horario universitario
 - **Primary Actor:** Estudiante / operador
 - **Goal:** Disponer de las funciones esenciales durante la operación del parqueadero.
 - **Trigger:** El actor inicia la acción relacionada con el requisito.

@@ -1,152 +1,190 @@
-# REQ-USR-008 — Administrar parqueaderos y sus capacidades
+# REQ-USR-008 — Administración de biciparqueaderos y capacidades
 
-<badge> BORRADOR PARA VALIDACIÓN </badge>
+| | |
+|---|---|
+| **Status** | Draft (especificado desde la matriz) |
+| **Team / Author(s)** | Team 6 - Sebastian Bernal, Rosario Agudelo, Fabian Tobar, David Miguez, Johan Velasquez |
+| **Date** | 2026-11-08 |
+| **Linked User Story / AC** | HU-005 |
+
+---
 
 ## 1. Overview
 
-### Requirement Statement
-El sistema debe permitir a un administrador registrar parqueaderos, modificar su capacidad y deshabilitarlos o eliminarlos, preservando el registro de las bicicletas que permanezcan dentro y evitando recomendar parqueaderos deshabilitados.
+**Requirement Statement**
+> El sistema debe permitir al personal administrativo registrar nuevos biciparqueaderos, modificar la capacidad máxima de los existentes y deshabilitarlos o eliminarlos temporalmente, manteniendo el catálogo del campus acorde con la operación real, respetando las bicicletas que ya están dentro y excluyendo de inmediato de las recomendaciones a los biciparqueaderos deshabilitados.
 
-### Type
-**Functional** — clasificado según el filtro de tecnología perfecta: expresa una capacidad o restricción observable, sin imponer una tecnología concreta.
+**Type:** Functional
+*(Filtro de Tecnología Perfecta: incluso con un computador perfecto, el personal administrativo seguiría necesitando mantener el catálogo de biciparqueaderos y capacidades acorde con la infraestructura real. Por tanto el comportamiento es funcional.)*
 
-### Source / Evidence
-La matriz exige alta, modificación de capacidad, deshabilitación/eliminación, preservación de bicicletas presentes y exclusión de parqueaderos deshabilitados en recomendaciones.
+**Source / Evidence**
+> Matriz de Requerimientos de Usuario (`Requerimientos_Usuario_Bike_Guardian.xlsx`, hoja «1. Req. Funcionales (HU)», fila REQ-USR-008, Prioridad 2 - Alta / Should Have): *"Como administrador del sistema, quiero registrar nuevos biciparqueaderos, modificar la capacidad máxima de los existentes o deshabilitarlos temporalmente para mantener el catálogo del campus acorde con la operación real"*. Historia de Usuario `HU-005`.
 
-### Need
-Mantener la configuración de parqueaderos alineada con la operación real.
+**Need**
+> Mantener la configuración del sistema (biciparqueaderos y capacidades) alineada con la infraestructura disponible, sin depender de soporte técnico.
 
-### Value / Rationale
-Permite adaptar el sistema a cambios de infraestructura sin perder el control de bicicletas presentes.
+**Value / Rationale**
+> La infraestructura universitaria cambia por obras, cierres temporales o nuevos módulos; los administrativos deben poder actualizar estos datos de forma autónoma.
 
-## 2. Context
+---
 
-### Business Rule(s)
-Debe existir un administrador autorizado. | Un parqueadero puede contener bicicletas al momento de una modificación o deshabilitación.
+## 2. Context — A Requirement Rarely Stands Alone
 
-### Constraint(s)
-La modificación debe conservar la integridad de las estancias vigentes.
+**Business Rule(s)**
+> - **BR-01 (Alta de biciparqueadero):** El administrador puede dar de alta un biciparqueadero indicando nombre, ubicación en el campus y número total de cupos.
+> - **BR-02 (Ajuste de capacidad respetando ocupación):** Al aumentar o reducir la capacidad máxima, el cálculo de cupos disponibles se ajusta de inmediato respetando las bicicletas que ya están dentro (`REQ-USR-002`).
+> - **BR-03 (Deshabilitación/eliminación excluye de recomendaciones):** Al deshabilitar o eliminar un biciparqueadero por cierre o mantenimiento, este deja de ofrecerse de inmediato en las recomendaciones de ruta (`REQ-USR-006`/`007`).
 
-### Assumption(s)
-No se presume que eliminar físicamente un parqueadero sea permitido cuando existan estancias activas.
+**Constraint(s)**
+> - La reducción de capacidad no debe eliminar ni invalidar las estancias activas ya existentes; debe aplicarse una regla explícita de transición.
+> - El alta de un biciparqueadero no debe degradar el tiempo de respuesta de las funciones operativas (`RNF-ORG-003`).
 
-### Dependenc(ies)
-REQ-USR-002; REQ-USR-006; RNF-PRD-004
+**Assumption(s)**
+> - Se asume un rol administrativo autenticado con permisos de gestión.
+> - Se asume que cada biciparqueadero mantiene su relación 1:1 con un nodo de borde cuando aplica (ver diseño).
 
-### Risk(s)
+**Dependenc(ies)**
+> - `REQ-USR-002` (el cálculo de cupos que se ajusta con la capacidad).
+> - `REQ-USR-006` / `REQ-USR-007` (recomendaciones que deben excluir biciparqueaderos deshabilitados).
+> - `RNF-ORG-003` (el alta no debe degradar la respuesta operativa).
 
-| Risk | Likelihood | Impact | Mitigation |
+**Risk(s)**
+
+| Risk | Likelihood | Impact | Mitigation (optional) |
 |---|---|---|---|
-| Interpretación incompleta de una condición o criterio de aceptación de la matriz. | Medium | High | Confirmar las preguntas abiertas antes de aprobar e implementar el requisito. |
-| Diferencia entre el comportamiento esperado y la operación física del parqueadero. | Medium | High | Validar escenarios normales, alternativos y de excepción con los actores operativos. |
+| Reducir la capacidad por debajo de la ocupación actual o deshabilitar un parqueadero con bicicletas dentro. | Medium | High | Regla explícita de transición: preservar estancias activas y bloquear nuevos ingresos; no forzar cupos negativos (`REQ-USR-002` BR-01). |
+| Un biciparqueadero deshabilitado sigue apareciendo en recomendaciones. | Low | Medium | Excluirlo de inmediato de `REQ-USR-006`/`007` al cambiar su estado. |
+| El alta masiva degrada el tiempo de respuesta. | Low | Medium | Validar que la operación administrativa no bloquee las funciones operativas (`RNF-ORG-003`). |
 
-### Open Questions
-- Definir diferencia entre deshabilitar y eliminar, límites de capacidad y tratamiento de reducción por debajo de la ocupación actual.
-- ¿Qué evidencia objetiva aceptará el responsable del requisito para aprobar su cumplimiento?
+**Open Questions**
+> 1. ¿Qué regla exacta se aplica al reducir capacidad por debajo de la ocupación actual (bloquear ingresos hasta drenar, o rechazar el cambio)?
+> 2. ¿La eliminación es lógica (deshabilitación permanente) o física? ¿Qué pasa con el histórico?
+
+---
 
 ## 3. Priority & Estimation
 
-### Priority model used
-**MoSCoW**, tomando como referencia la prioridad consignada en la matriz de requerimientos de usuario. No se ha recalculado mediante una técnica cuantitativa.
+**Priority model used:** MoSCoW *(conforme a la matriz)*
 
-### Priority assigned
-**Should (Alta)**. Se conserva la clasificación reportada por la matriz. La prioridad deberá revisarse si la validación de fuentes modifica el alcance o las dependencias.
+**Priority assigned:**
+> Because mantener el catálogo de biciparqueaderos y capacidades acorde con la infraestructura real es necesario para que los cupos y las recomendaciones sean correctos, pero no es parte del ciclo crítico de custodia/alerta (matriz, fila REQ-USR-008, Prioridad 2 - Alta), we assigned **Should Have (Prioridad 2 — Alta)**, accepting the trade-off of que, de no estar en una primera iteración, la configuración podría gestionarse provisionalmente de forma manual. We considered **Must Have** and didn't use it because el ciclo central del sistema (consulta de cupos, monitoreo y alerta) puede operar con un catálogo precargado.
 
-### Estimate (confidence)
-**Low — pendiente.** No se asignan puntos ni horas sin una descomposición técnica y estimación del equipo.
+**Estimate (confidence):** Medium
+> Las operaciones CRUD de biciparqueaderos y el ajuste de capacidad son bien entendidos; la incertidumbre está en la regla de transición al reducir capacidad con bicicletas dentro.
 
-## 4. Representations
+---
 
-### User Story
-> **Como** administrador  
-> **Quiero** mantener la configuración de parqueaderos alineada con la operación real.  
-> **Para** permite adaptar el sistema a cambios de infraestructura sin perder el control de bicicletas presentes.
+## 4. Representations — Requirement ≠ Representation
 
-### Acceptance Criteria
+### 4.1 User Story
 
-**Escenario normal**
-- **Dado** que se cumplen las precondiciones del requisito,
-- **Cuando** el actor ejecuta la acción prevista,
-- **Entonces** el sistema satisface el comportamiento expresado en Requirement Statement.
+> Como **administrador del sistema**,
+> quiero **registrar, modificar la capacidad y deshabilitar/eliminar biciparqueaderos**,
+> para **mantener el catálogo del campus acorde con la operación real sin depender de soporte técnico**.
 
-**Escenario alternativo / excepción**
-- **Dado** que se presenta una condición límite, una dependencia no disponible o una entrada inválida relevante,
-- **Cuando** el sistema procesa el evento,
-- **Entonces** no debe producir un estado contradictorio ni afirmar un resultado que no pueda confirmar; debe aplicar la regla de negocio o informar la condición pendiente de resolución.
+### 4.2 Acceptance Criteria
 
-> Estos criterios son una base verificable de trabajo. Deben concretarse con valores, estados y resultados observables donde la matriz aún no los define.
+**Scenario 1 — Alta de un biciparqueadero (Flujo Principal)**
+> **Given** un administrador autenticado
+> **When** da de alta un biciparqueadero con nombre, ubicación y número total de cupos
+> **Then** el biciparqueadero queda registrado y disponible para consulta/recomendación.
 
-### Use Case
+**Scenario 2 — Ajuste de capacidad respetando ocupación (Flujo Principal)**
+> **Given** un biciparqueadero con bicicletas dentro
+> **When** el administrador aumenta o reduce su capacidad máxima
+> **Then** el cálculo de cupos disponibles se ajusta de inmediato respetando las bicicletas ya presentes (sin cupos negativos).
 
-- **Name:** Administrar parqueaderos y sus capacidades
-- **Primary Actor:** Administrador
-- **Goal:** Mantener la configuración de parqueaderos alineada con la operación real.
-- **Trigger:** El actor inicia la acción relacionada con el requisito.
-- **Preconditions:** Existe el contexto operativo y los datos mínimos requeridos.
-- **Main Flow:**
-  1. El actor inicia la acción.
-  2. El sistema valida las condiciones y dependencias disponibles.
-  3. El sistema ejecuta el comportamiento requerido.
-  4. El sistema presenta o registra el resultado.
-- **Alternative Flow:**
-  1. Si existe una condición alternativa prevista, el sistema informa el estado y permite continuar por el flujo aplicable.
-- **Exception:**
-  1. Si una dependencia falla o no puede confirmarse el resultado, el sistema evita registrar un éxito no confirmado y conserva un estado consistente.
-- **Postcondition:** El resultado queda reflejado de forma consistente y verificable, o la condición de excepción queda identificada.
+**Scenario 3 — Deshabilitación excluye de recomendaciones (Alternativo)**
+> **Given** un biciparqueadero en operación
+> **When** el administrador lo deshabilita o elimina por cierre/mantenimiento
+> **Then** deja de ofrecerse de inmediato en las recomendaciones de ruta (`REQ-USR-006`/`007`).
 
-### Flow Diagram
+### 4.3 Use Case
+
+| Field | |
+|---|---|
+| **Use Case name** | Administrar biciparqueaderos y capacidades |
+| **Actor** | Administrador del sistema; servicio de disponibilidad; servicio de recomendaciones |
+| **Goal** | Mantener el catálogo y las capacidades alineados con la infraestructura real. |
+| **Trigger** | El administrador crea, modifica o deshabilita un biciparqueadero. |
+| **Precondition** | El administrador está autenticado con permisos de gestión. |
+
+**Main Flow**
+1. El administrador selecciona la operación (alta, modificar capacidad, deshabilitar/eliminar).
+2. El sistema valida los datos y los permisos.
+3. El sistema aplica el cambio en el catálogo.
+4. El sistema recalcula los cupos disponibles respetando las bicicletas presentes (`REQ-USR-002`).
+5. El sistema propaga el cambio a consultas y recomendaciones.
+
+**Alternative Flow**
+> - **A1 — Deshabilitar/eliminar:** el biciparqueadero se excluye de inmediato de recomendaciones y consultas de disponibilidad, preservando las estancias activas que aún tenga.
+
+**Exception**
+> - **E1 — Reducción por debajo de la ocupación:** si se intenta reducir la capacidad por debajo de la ocupación actual, el sistema aplica la regla de transición definida (preservar estancias y bloquear nuevos ingresos) sin forzar cupos negativos, o rechaza el cambio informando la causa.
+
+**Postcondition**
+> El catálogo y las capacidades reflejan la operación real; los cupos y las recomendaciones quedan consistentes con el cambio.
+
+**Flow Diagram**
 
 ```mermaid
 flowchart TD
-    A([Inicio]):::mainflow --> B[Actor inicia la acción]:::mainflow
-    B --> C{¿Se cumplen las condiciones?}:::mainflow
-    C -->|Sí| D[Ejecutar comportamiento requerido]:::mainflow
-    D --> E[Presentar o registrar resultado]:::mainflow
-    C -->|Alternativa| F[Aplicar flujo alternativo]:::alt
-    C -->|Fallo| G[Informar excepción y preservar consistencia]:::exception
-    E --> H([Fin]):::mainflow
-    F --> H
-    G --> H
+    A([Trigger: administrador crea / modifica / deshabilita un biciparqueadero]) --> B["1. Seleccionar operación"]
+    B --> C["2. Validar datos y permisos"]
+    C --> D{"¿Operación?"}
+    D -- "Alta / modificar capacidad" --> E["3. Aplicar cambio en el catálogo"]
+    D -- "Deshabilitar / eliminar" --> F["ALTERNATIVA A1: excluir de recomendaciones; preservar estancias activas"]
+    E --> G{"¿Reduce capacidad por debajo de la ocupación?"}
+    G -- "Sí" --> X["EXCEPCIÓN E1: aplicar regla de transición (sin cupos negativos) o rechazar"]
+    G -- "No" --> H["4. Recalcular cupos respetando bicicletas presentes (REQ-USR-002)"]
+    X --> H
+    F --> I["5. Propagar cambio a consultas y recomendaciones"]
+    H --> I
+    I --> Z(["Postcondición: catálogo, cupos y recomendaciones consistentes"])
 
-    classDef mainflow fill:#dceeff,stroke:#2874a6,color:#123;
-    classDef alt fill:#fff2cc,stroke:#bf9000,color:#332;
-    classDef exception fill:#f4cccc,stroke:#990000,color:#300;
+    classDef mainflow fill:#1E2761,color:#ffffff,stroke:#1E2761;
+    classDef alt fill:#F2A541,color:#1E2761,stroke:#F2A541;
+    classDef exception fill:#B3261E,color:#ffffff,stroke:#B3261E;
+    class B,C,E,H,I mainflow;
+    class F alt;
+    class X exception;
 ```
+
+---
 
 ## 5. Traceability & Impact
 
-### Backward
-- **Evidence:** La matriz exige alta, modificación de capacidad, deshabilitación/eliminación, preservación de bicicletas presentes y exclusión de parqueaderos deshabilitados en recomendaciones.
-- **Need:** Mantener la configuración de parqueaderos alineada con la operación real.
-- **Requirement:** `REQ-USR-008`
+**Backward — why does this requirement exist?**
+> Evidencia (matriz, fila REQ-USR-008; `HU-005`): la infraestructura universitaria cambia y los administrativos deben actualizar el catálogo sin soporte técnico → Necesidad: "mantener la configuración alineada con la infraestructura" → `REQ-USR-008`.
 
-### Forward
-- **Design:** pendiente de decisiones de diseño aprobadas.
-- **Implementation:** pendiente de planificación.
-- **Tests:** derivar casos de prueba a partir de los criterios de aceptación validados.
+**Forward — what will this affect?**
+> `REQ-USR-008` → **Diseño:** operaciones de `PARKING` (`ParkingAvailabilityService.reconcileCapacity()`, entidad `BicycleParkingLot`) y vistas del `Panel Administrativo (ADMIN_UI)` (ver `docs/design/01_Architectural_and_Detailed_Design.md`) → **Implementación:** CRUD de biciparqueaderos, ajuste de capacidad con regla de transición, exclusión de deshabilitados en recomendaciones → **Pruebas:** alta, ajuste de capacidad con ocupación, deshabilitación y exclusión de recomendaciones.
 
-### Related User Stories
-HU-005
+**Impact Analysis — if this requirement changes, what else might need to change?**
+- [x] Business Rules
+- [x] Constraints
+- [x] Dependencies
+- [ ] Risks
+- [x] Acceptance Criteria
+- [ ] Estimate
+- [ ] Priority
+- [x] Future Design
+- [x] Future Tests
 
-### Impact Analysis
-- [ ] ¿Afecta otros requisitos o historias?
-- [ ] ¿Afecta reglas de negocio o procesos operativos?
-- [ ] ¿Afecta privacidad, seguridad o tratamiento de datos?
-- [ ] ¿Afecta interfaces o integraciones externas?
-- [ ] ¿Afecta datos persistidos o migraciones?
-- [ ] ¿Requiere actualización de ADRs?
-- [ ] ¿Requiere pruebas de regresión?
+> Un cambio en la regla de transición de capacidad afectaría las reglas de negocio, las dependencias con `REQ-USR-002`/`REQ-USR-006`/`007`, los criterios de aceptación, el diseño y las pruebas.
 
-## 6. Validation
+---
 
-- [ ] **Valid:** expresa una necesidad/cualidad respaldada por la fuente.
-- [ ] **Clear / Unambiguous:** términos y umbrales están definidos sin interpretaciones incompatibles.
-- [ ] **Atomic:** describe una capacidad o restricción coherente.
-- [ ] **Necessary:** aporta valor al objetivo del sistema.
-- [ ] **Feasible:** es realizable dentro de las restricciones conocidas.
-- [ ] **Verifiable:** puede comprobarse mediante inspección, análisis o prueba.
-- [ ] **Consistent:** no contradice otros requisitos o decisiones aprobadas.
-- [ ] **Complete enough:** tiene contexto y criterios suficientes para la siguiente fase.
-- [ ] **Traceable:** conserva vínculo con evidencia, necesidad e historias relacionadas.
+## 6. Validation — Quality Gate
 
-**Estado de validación:** Pendiente. Este documento es un borrador derivado de la información recuperada de la matriz; no representa aprobación formal ni sustituye la revisión contra los archivos fuente completos.
+- [x] **Valid?** Respaldado por la matriz (fila REQ-USR-008) y `HU-005`.
+- [ ] **Clear / Unambiguous?** La regla de reducción de capacidad por debajo de la ocupación requiere precisarse.
+- [x] **Atomic?** Describe la gestión del catálogo de biciparqueaderos y sus capacidades.
+- [x] **Necessary?** Sin él, el catálogo y las capacidades quedarían desactualizados respecto a la infraestructura real.
+- [x] **Feasible?** Operaciones CRUD y recálculo bien entendidos.
+- [x] **Verifiable?** Verificable con los escenarios de alta, ajuste de capacidad y deshabilitación.
+- [x] **Consistent?** Coherente con `REQ-USR-002`, `REQ-USR-006`/`007` y `RNF-ORG-003`.
+- [ ] **Complete enough?** Falta definir la regla exacta de transición de capacidad y el tipo de eliminación (lógica/física).
+- [x] **Traceable?** Trazable a la matriz, `HU-005` y los artefactos de diseño.
+
+> **Nota:** se dejan sin marcar **Clear/Unambiguous** y **Complete enough** hasta definir la regla de transición de capacidad y la semántica de eliminación.
