@@ -6,7 +6,7 @@
 | **Members** | Fabian Ricardo Tobar Numesqui (@frtobarn); Johan Mateo Velasquez Sarmiento (@mattsar); Juan David Miguez Alba (@D1010A1011); Juan Sebastian Bernal Jimenez (@sebas2404); Rosario Isabel Agudelo Murrillo (@Riam14) |
 | **Status** | Ready for review |
 | **Date** | 2026-10-19 |
-| **Inputs** | `docs/requirements/` (`REQ-USR-002`, `REQ-USR-003`, `REQ-USR-004`, `REQ-USR-005`, `REQ-USR-008`; RNF `RNF-PRD-001..005`, `RNF-ORG-001..003`), Matriz de Requerimientos de Usuario (`Requerimientos_Usuario_Bike_Guardian.xlsx`), `primerborradordiseño_v1v1.drawio`, Architectural Hypothesis v0.1 (Class 11), Detailed Design v0.1 (Class 12), ADR `0001` a `0010` |
+| **Inputs** | `docs/requirements/` (`REQ-USR-002`, `REQ-USR-003`, `REQ-USR-004`, `REQ-USR-005`, `REQ-USR-008`; RNF `RNF-PRD-001..005`, `RNF-ORG-001..003`), Matriz de Requerimientos de Usuario (`Requerimientos_Usuario_Bike_Guardian.xlsx`), `primerborradordiseño_v1v1.drawio`, Architectural Hypothesis v0.1 (Class 11), Detailed Design v0.1 (Class 12), ADR `0001` a `0009` |
 
 ---
 
@@ -51,89 +51,6 @@ El límite del sistema (`SYS`) comprende las aplicaciones web cliente (`PWA Estu
 
 El siguiente diagrama refleja fielmente la arquitectura definida en `primerborradordiseño_v1v1.drawio`, nombrando cada componente dentro del límite `SYS` por su responsabilidad funcional y etiquetando cada conector con la capacidad solicitada o provista:
 
-```mermaid
-flowchart TB
-    %% ACTORES EXTERNOS
-    Student(["👤 Estudiante / Biciusuario"])
-    Staff(["👤 Personal / Administrador"])
-
-    %% HARDWARE EXTERNO EN EL PARQUEADERO
-    CAM["📷 Cámara USB (Hardware)"]
-    RFID["🏷️ Lector RFID UHF (Hardware)"]
-
-    %% SERVICIOS EXTERNOS DE INFRAESTRUCTURA
-    BROKER[("📫 Broker MQTT")]
-    MONGO[("🗄️ Servicio MongoDB")]
-    REDIS[("⚡ Caché Redis (Opcional)")]
-    MAPS_EXT["🗺️ Proveedor de Mapas (MapLibre/API)"]
-    PUSH_EXT["📲 Proveedor Push Notifications"]
-
-    %% FRONTERA DEL SISTEMA (SOFTWARE CONTROLADO POR EL EQUIPO)
-    subgraph SYS["BikeGuardian System Boundary"]
-        
-        subgraph CLIENTS["Aplicaciones Cliente (Presentación)"]
-            PWA["Interfaz Web de Estudiantes (PWA)"]
-            ADMIN_UI["Panel Administrativo (Staff UI)"]
-        end
-
-        subgraph EDGE["Nodo de Borde (Adquisición Local)"]
-            EDGE_AGENT["Agente de Adquisición de Borde (Visión Local y Escaneo)"]
-        end
-
-        subgraph BACKEND["Backend Central (BikeGuardian Core)"]
-            API["Enrutador y Validador de Solicitudes HTTP"]
-            USERS["Gestión de Usuarios"]
-            BIKES["Gestión de Bicicletas y Etiquetas"]
-            PARKING["Administración de Parqueaderos y Nodos"]
-            TELEMETRY["Ingesta y Validación de Telemetría"]
-            MONITOR["Gestión de Sesiones y Alertas de Monitoreo"]
-            MAP_QUERY["Consultas de Mapa, Disponibilidad y Recomendaciones"]
-            PERSIST_ADAPTER["Adaptadores de Persistencia y Estado"]
-            NOTIF_ADAPTER["Adaptador de Despacho de Notificaciones"]
-        end
-    end
-
-    %% INTERACCIONES ACTORES -> CLIENTES
-    Student -->|"Consultar disponibilidad / Iniciar o detener monitoreo"| PWA
-    Staff -->|"Administrar parqueaderos, capacidades y nodos"| ADMIN_UI
-
-    %% INTERACCIONES CLIENTES -> API BACKEND
-    PWA -->|"Solicitar operaciones de estudiante (HTTP/JSON)"| API
-    ADMIN_UI -->|"Solicitar operaciones administrativas (HTTP/JSON)"| API
-
-    %% ENRUTAMIENTO INTERNO DESDE API
-    API -->|"Autenticar y consultar usuarios"| USERS
-    API -->|"Registrar y asociar bicicletas/etiquetas"| BIKES
-    API -->|"Configurar parqueaderos, capacidades y nodos"| PARKING
-    API -->|"Iniciar, consultar y cerrar sesión de monitoreo"| MONITOR
-    API -->|"Consultar cupos libres y rutas sugeridas"| MAP_QUERY
-
-    %% FLUJO DE HARDWARE Y BORDE -> BROKER -> INGESTA BACKEND
-    CAM -->|"Entregar cuadros para conteo local"| EDGE_AGENT
-    RFID -->|"Entregar lecturas de etiquetas y salud del lector"| EDGE_AGENT
-    EDGE_AGENT -->|"Publicar telemetría versionada (JSON)"| BROKER
-    BROKER -->|"Entregar eventos de telemetría (MQTT QoS 1)"| TELEMETRY
-
-    %% DISTRIBUCIÓN DE TELEMETRÍA VALIDADA EN BACKEND
-    TELEMETRY -->|"Entregar observaciones de presencia/fallo validadas"| MONITOR
-    TELEMETRY -->|"Actualizar conteo de ocupación y salud de nodo"| PARKING
-
-    %% USO DE ADAPTADORES DE PERSISTENCIA Y NOTIFICACIONES
-    USERS -->|"Leer/guardar usuarios"| PERSIST_ADAPTER
-    BIKES -->|"Leer/guardar bicicletas y etiquetas"| PERSIST_ADAPTER
-    PARKING -->|"Leer/guardar capacidades, ocupación y nodos"| PERSIST_ADAPTER
-    TELEMETRY -->|"Reclamar messageId único"| PERSIST_ADAPTER
-    MONITOR -->|"Leer/guardar sesiones, incidentes y alertas"| PERSIST_ADAPTER
-    MAP_QUERY -->|"Consultar disponibilidad actual de parqueaderos"| PERSIST_ADAPTER
-    MONITOR -->|"Solicitar envío de alerta de ausencia o confirmación"| NOTIF_ADAPTER
-
-    %% CONEXIÓN CON INFRAESTRUCTURA EXTERNA
-    PERSIST_ADAPTER -->|"Persistir y consultar documentos"| MONGO
-    PERSIST_ADAPTER -.->|"Leer/actualizar estado en caché (opcional)"| REDIS
-    MAP_QUERY -->|"Solicitar recursos cartográficos del campus"| MAPS_EXT
-    NOTIF_ADAPTER -->|"Despachar notificaciones push al estudiante"| PUSH_EXT
-```
-
 ![Diagrama de conectores y componentes](diagrams/modular_design.drawio.png)
 
 | Component | Main responsibility | Requirements / use cases supported | Provided capabilities | Required capabilities | Main dependencies |
@@ -149,7 +66,7 @@ flowchart TB
 | **Gestión de Sesiones y Alertas de Monitoreo (`MONITOR`)** | Orquestar el ciclo de vida de las sesiones de custodia, aplicar la regla de unicidad activa por etiqueta (`REQ-USR-003` BR-01), contabilizar ausencias consecutivas con lector sano (`REQ-USR-003` BR-02), disparar alertas únicas y procesar cierres voluntarios (`REQ-USR-003` BR-03). | `REQ-USR-003` (sesión, conteo, alerta), `REQ-USR-004` (cierre), `RNF-PRD-002`, `RNF-PRD-003`, `RNF-ORG-002` | Creación de sesión con identificador temporal, evaluación de presencia, generación de incidentes y cierre seguro. | Observaciones validadas desde ingesta, persistencia de sesiones y despacho de alertas. | `TELEMETRY`, `PERSIST_ADAPTER`, `NOTIF_ADAPTER`. |
 | **Consultas de Mapa, Disponibilidad y Recomendaciones (`MAP_QUERY`)** | Proveer a los clientes el estado consolidado de cupos libres de todos los biciparqueaderos del campus cruzado con la información geográfica del mapa. | `REQ-USR-002` (BR-03, consistencia mapa/lista), `REQ-USR-006`, `REQ-USR-007`, `ADR-0002` | Consulta ágil de disponibilidad en tiempo real y geolocalización de parqueaderos con cupo ($>0$). | Lectura de capacidades/ocupación vigentes y recursos cartográficos externos. | `PERSIST_ADAPTER`, `Proveedor de Mapas` (`MAPS_EXT`). |
 | **Adaptadores de Persistencia y Estado (`PERSIST_ADAPTER`)** | Aislar la lógica de negocio de los detalles técnicos del motor de base de datos documental y de la capa de caché opcional. | `REQ-USR-002`, `REQ-USR-003` (persistencia de sesión/estado), `RNF-ORG-001`, `ADR-0004` | Repositorios de lectura/escritura transaccional e idempotente para todos los módulos del backend. | Conectividad con motor de base de datos principal y servicio de caché opcional. | `Servicio MongoDB`, `Caché Redis (Opcional)`. |
-| **Adaptador de Despacho de Notificaciones (`NOTIF_ADAPTER`)** | Encapsular la creación de notificaciones internas y el envío hacia el proveedor externo de mensajes push sin acoplar el dominio de monitoreo al protocolo del proveedor. | `REQ-USR-003` (confirmaciones y alertas; Escenarios 6 y 7), `RNF-PRD-002`, `RNF-PRD-003` | Envío de confirmaciones de sesión y alertas de posible ausencia con reporte de estado de entrega (`SAVED_AND_SENT` / `DELIVERY_FAILED`). | Servicio externo de mensajería push y persistencia de alertas. | `Proveedor Push Notifications` (`PUSH_EXT`). |
+| **Adaptador de Despacho de Notificaciones (`NOTIF_ADAPTER`)** | Encapsular la creación de notificaciones internas y el envío hacia el proveedor externo de mensajes push sin acoplar el dominio de monitoreo al protocolo del proveedor. | `REQ-USR-003` (confirmaciones y alertas; Escenarios 6 y 7), `RNF-PRD-002`, `RNF-PRD-003` | Envío de confirmaciones de sesión y alertas de posible ausencia con reporte de estado de entrega (`SAVED` / `FAILED`). | Servicio externo de mensajería push y persistencia de alertas. | `Proveedor Push Notifications` (`PUSH_EXT`). |
 
 ---
 
@@ -268,7 +185,6 @@ classDiagram
         <<interface>>
         +findByNodeId(nodeId : String) BicycleParkingLot
         +findById(lotId : String) BicycleParkingLot
-        +findAllActiveLots() List~BicycleParkingLot~
         +save(lot : BicycleParkingLot) void
     }
 
@@ -296,7 +212,7 @@ classDiagram
 
 **Diagrama 2 — Componente de Gestión de Sesiones y Alertas de Monitoreo (`MONITOR`)**
 
-`AbsenceIncident` representa una racha de ausencia detectada dentro de una sesión de monitoreo específica y no tiene sentido ni ciclo de vida fuera de ella, por lo que se modela mediante **composición** (`*--`) con `MonitoringSession`. Las entidades de usuario y bicicleta pertenecen a los componentes `USERS` y `BIKES` respectivamente, por lo que dentro de `MonitoringSession` se referencian únicamente por sus identificadores inmutables (`studentId`, `tagHash`) para mantener bajo acoplamiento. La jerarquía `ObservationOutcome` se incluye explícitamente con todos sus atributos para evitar cualquier ambigüedad en la firma de `processValidated(outcome : ObservationOutcome)`.
+`AbsenceIncident` representa una racha de ausencia detectada dentro de una sesión de monitoreo específica y no tiene sentido ni ciclo de vida fuera de ella, por lo que se modela mediante **composición** (`*--`) con `MonitoringSession`. Las entidades de usuario y bicicleta pertenecen a los componentes `USERS` y `BIKES` respectivamente, por lo que dentro de `MonitoringSession` se referencian únicamente por sus identificadores inmutables (`studentId`, `tagHash`) para mantener bajo acoplamiento.
 
 ```mermaid
 classDiagram
@@ -443,13 +359,13 @@ classDiagram
 | `ParkingOccupancyPort` | `Administración de Parqueaderos y Nodos (PARKING)` | Contrato de entrada para recibir actualizaciones de ocupación o fallos de nodo desde el componente de ingesta. | `TelemetryIngestionService`, `ParkingAvailabilityService` |
 | `ParkingAvailabilityService` | `Administración de Parqueaderos y Nodos (PARKING)` | Coordinar la actualización inmediata de cupos disponibles de un biciparqueadero a partir de observaciones de borde o ajustes administrativos. | `BicycleParkingLotRepository`, `BicycleParkingLot` |
 | `BicycleParkingLot` | `Administración de Parqueaderos y Nodos (PARKING)` | Entidad de dominio que hace cumplir `BR-01` y `BR-02` de `REQ-USR-002`: calcula $\max(0, \text{maxCapacity} - \text{currentOccupied})$ y determina si está `AVAILABLE`, `FULL` o en `READ_ERROR`. | `ParkingAvailabilityService`, `LotStatus` |
-| `BicycleParkingLotRepository` | `Administración de Parqueaderos y Nodos (PARKING)` | Buscar biciparqueaderos por su identificador o por su relación 1:1 con `nodeId`, listar los activos y persistir los cambios de disponibilidad. | `ParkingAvailabilityService`, `Adaptadores de Persistencia` |
+| `BicycleParkingLotRepository` | `Administración de Parqueaderos y Nodos (PARKING)` | Buscar biciparqueaderos por su identificador o por su relación 1:1 con `nodeId` y persistir los cambios de disponibilidad. | `ParkingAvailabilityService`, `Adaptadores de Persistencia` |
 | `LotStatus` | `Administración de Parqueaderos y Nodos (PARKING)` | Representar los estados visibles de un biciparqueadero (`AVAILABLE`, `FULL`, `READ_ERROR`, `DISABLED`). | `BicycleParkingLot` |
 | `MonitoringObservationPort` | `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)` | Contrato que desacopla la ingesta MQTT de la implementación concreta de las reglas de sesión y alertas. | `TelemetryIngestionService`, `MonitoringUseCaseService` |
 | `MonitoringUseCaseService` | `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)` | Coordinar el inicio de sesión (validando unicidad activa, `REQ-USR-003` BR-01), la evaluación de observaciones periódicas, el despacho de alertas únicas y el cierre voluntario (`REQ-USR-004`). | `MonitoringSession`, `MonitoringSessionRepository`, `NotificationDispatchPort` |
 | `MonitoringSession` | `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)` | Proteger las invariantes de la sesión: incrementar o reiniciar `consecutiveMisses`, abrir o cerrar `AbsenceIncident`, transicionar `SessionStatus` e impedir alertas tras el cierre (`BR-03`). | `AbsenceIncident`, `SessionStatus`, `MonitoringUseCaseService` |
 | `AbsenceIncident` | `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)` | Registrar el ciclo de vida de una incidencia de ausencia tras alcanzar el umbral de 3 fallos y recordar si ya disparó notificación para evitar alertas duplicadas (`RNF-PRD-003`). | `MonitoringSession` |
-| `MonitoringSessionRepository` | `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)` | Recuperar sesiones activas por `tagHash` o por `nodeId` y almacenar sesiones imponiendo a nivel de persistencia que solo exista una sesión activa por `tagHash` (`REQ-USR-003` BR-01). | `MonitoringUseCaseService`, `Adaptadores de Persistencia` |
+| `MonitoringSessionRepository` | `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)` | Recuperar y almacenar sesiones imponiendo a nivel de persistencia que solo exista una sesión activa por `tagHash` (`REQ-USR-003` BR-01). | `MonitoringUseCaseService`, `Adaptadores de Persistencia` |
 | `NotificationDispatchPort` | `Adaptador de Despacho de Notificaciones (NOTIF_ADAPTER)` | Contrato de salida para persistir alertas internas y solicitar su entrega push sin exponer detalles del proveedor externo. | `MonitoringUseCaseService`, `DeliveryResult` |
 | `SessionStatus` | `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)` | Estandarizar los cuatro estados comprensibles exigidos por `RNF-PRD-005`: `IN_MONITORING`, `POSSIBLE_ABSENCE_DETECTED`, `READ_ERROR` y `MONITORING_FINISHED`. | `MonitoringSession` |
 | `StopResult` | `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)` | Informar el resultado de una solicitud de salida (`CLOSED` o `NO_ACTIVE_SESSION` según el Escenario 6 de `REQ-USR-003` / `REQ-USR-004`). | `MonitoringUseCaseService` |
@@ -464,9 +380,8 @@ Se especifica el comportamiento de `processValidated(outcome)` en `MonitoringUse
 ```text
 processValidated(outcome : ObservationOutcome) -> ObservationProcessingSummary:
   si outcome es ReaderFaultOutcome:
-    sesionesNodo := sessions.findActiveByNodeId(outcome.nodeId)
-    para cada s en sesionesNodo: s.recordReaderFault(outcome.observedAt); sessions.save(s)
-    retornar Summary(READER_FAULT_RECORDED, READ_ERROR, s.consecutiveMisses, NOT_APPLICABLE)
+    marcar sesiones activas del nodeId en estado READ_ERROR sin incrementar consecutiveMisses
+    retornar Summary(READER_FAULT_RECORDED, READ_ERROR, consecutiveMisses, NOT_APPLICABLE)
   si outcome no es TagScanOutcome:
     retornar Summary(NO_ACTIVE_SESSION_IGNORED, null, 0, NOT_APPLICABLE)
   sesiones := sessions.findActiveByTagHash(outcome.tagHash)
@@ -523,7 +438,7 @@ processValidated(outcome : ObservationOutcome) -> ObservationProcessingSummary:
 
 ### ADR
 
-**ADR file:** `docs/decisions/0008-edge-observations-cloud-monitoring.md` — records Decision A (junto con el soporte de `ADR-0001` para privacidad visual en el borde y `ADR-0003` para transporte MQTT con idempotencia). La decisión de diferir `REQ-USR-001` (validación de acceso en portería) se registra en `docs/decisions/0009-req-usr-001-fuera-de-alcance.md` y las convenciones de codificación en `docs/decisions/0010-convenciones-codificacion-y-estructura.md`.
+**ADR file:** `docs/decisions/0008-edge-observations-cloud-monitoring.md` — records Decision A (junto con el soporte de `ADR-0001` para privacidad visual en el borde y `ADR-0003` para transporte MQTT con idempotencia). La decisión de diferir `REQ-USR-001` (validación de acceso en portería) se registra en `docs/decisions/0009-req-usr-001-fuera-de-alcance.md`.
 
 ---
 
@@ -534,7 +449,7 @@ processValidated(outcome : ObservationOutcome) -> ObservationProcessingSummary:
 | **REQ-USR-002** (`HU-003`; BR-01, BR-02, BR-03; `RNF-ORG-001`, `RNF-PRD-002`, `RNF-PRD-004`; `ADR-0001`, `ADR-0002`, `ADR-0004`) | Consultar y sincronizar inmediatamente los cupos disponibles por biciparqueadero | `Interfaz Web de Estudiantes (PWA)`, `Panel Administrativo (ADMIN_UI)`, `Enrutador y Validador HTTP (API)`, `Agente de Adquisición de Borde (EDGE_AGENT)`, `Ingesta y Validación de Telemetría (TELEMETRY)`, `Administración de Parqueaderos y Nodos (PARKING)`, `Consultas de Mapa, Disponibilidad y Recomendaciones (MAP_QUERY)`, `Adaptadores de Persistencia y Estado (PERSIST_ADAPTER)` | `TelemetryIngestionService`, `NodeTelemetryPayload`, `OccupancyCountOutcome`, `ParkingOccupancyPort`, `ParkingAvailabilityService`, `BicycleParkingLot`, `BicycleParkingLotRepository`, `LotStatus` |
 | **REQ-USR-003** y **REQ-USR-004** (`HU-002`; `REQ-USR-003` BR-01, BR-03; `RNF-ORG-002`) | Identificar biciusuario, registrar bicicleta/etiqueta, iniciar sesión con identificador temporal y finalizar monitoreo voluntariamente | `Interfaz Web de Estudiantes (PWA)`, `Enrutador y Validador HTTP (API)`, `Gestión de Usuarios (USERS)`, `Gestión de Bicicletas y Etiquetas (BIKES)`, `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)`, `Adaptadores de Persistencia y Estado (PERSIST_ADAPTER)`, `Adaptador de Despacho de Notificaciones (NOTIF_ADAPTER)` | `MonitoringUseCaseService`, `MonitoringSession`, `MonitoringSessionRepository`, `NotificationDispatchPort`, `SessionStatus`, `StopResult`, `DeliveryResult` |
 | **REQ-USR-003** (`HU-002`; `REQ-USR-003` BR-04; `RNF-PRD-002`, `RNF-PRD-003`, `RNF-ORG-002`; `ADR-0003`) | Capturar lecturas periódicas de presencia en el parqueadero, deduplicar telemetría MQTT y aislar fallas técnicas del lector | `Agente de Adquisición de Borde (EDGE_AGENT)`, `Ingesta y Validación de Telemetría (TELEMETRY)`, `Adaptadores de Persistencia y Estado (PERSIST_ADAPTER)` | `NodeTelemetryPayload`, `TelemetryIngestionService`, `TelemetryMessageRepository`, `IngestionResult`, `ObservationOutcome`, `TagScanOutcome`, `ReaderFaultOutcome` |
-| **REQ-USR-003** (`HU-002`; `REQ-USR-003` BR-02; `RNF-PRD-002`, `RNF-PRD-003`, `RNF-PRD-005`) | Contabilizar ausencias consecutivas con lector sano, reiniciar al detectar, emitir alerta única al tercer fallo y registrar fallos de entrega | `Ingesta y Validación de Telemetría (TELEMETRY)`, `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)`, `Adaptador de Despacho de Notificaciones (NOTIF_ADAPTER)`, `Adaptadores de Persistencia y Estado (PERSIST_ADAPTER)` | `MonitoringObservationPort`, `MonitoringUseCaseService`, `MonitoringSession`, `AbsenceIncident`, `MonitoringSessionRepository`, `NotificationDispatchPort`, `SessionStatus`, `DeliveryResult`, `ObservationProcessingSummary`, `ProcessingAction` |
+| **REQ-USR-003** (`HU-002`; `REQ-USR-003` BR-02; `RNF-PRD-002`, `RNF-PRD-003`, `RNF-PRD-005`) | Contabilizar ausencias consecutivas con lector sano, reiniciar al detectar, emitir alerta única al tercer fallo y registrar fallos de entrega | `Ingesta y Validación de Telemetría (TELEMETRY)`, `Gestión de Sesiones y Alertas de Monitoreo (MONITOR)`, `Adaptador de Despacho de Notificaciones (NOTIF_ADAPTER)`, `Adaptadores de Persistencia y Estado (PERSIST_ADAPTER)` | `MonitoringObservationPort`, `MonitoringUseCaseService`, `MonitoringSession`, `AbsenceIncident`, `MonitoringSessionRepository`, `NotificationDispatchPort`, `SessionStatus`, `DeliveryResult` |
 | **REQ-USR-005 & REQ-USR-008** (Alcance arquitectónico de gestión y conciliación de parqueaderos) | Administrar biciparqueaderos, capacidades máximas, asociación 1:1 con nodos y conciliación ante anomalías o errores de lectura | `Panel Administrativo (ADMIN_UI)`, `Enrutador y Validador HTTP (API)`, `Administración de Parqueaderos y Nodos (PARKING)`, `Adaptadores de Persistencia y Estado (PERSIST_ADAPTER)` | `ParkingAvailabilityService`, `BicycleParkingLot`, `BicycleParkingLotRepository`, `LotStatus` |
 | **REQ-USR-006 & REQ-USR-007** (`ADR-0002`, `ADR-0007`) | Consultar mapa del campus, recomendar biciparqueadero con cupo ($>0$) y sugerir desvío cuando se llena | `Interfaz Web de Estudiantes (PWA)`, `Enrutador y Validador HTTP (API)`, `Consultas de Mapa, Disponibilidad y Recomendaciones (MAP_QUERY)`, `Adaptadores de Persistencia y Estado (PERSIST_ADAPTER)` | `BicycleParkingLot`, `BicycleParkingLotRepository` (las clases específicas de cálculo de ruta peatonal y horarios se detallarán en la siguiente iteración). |
 
