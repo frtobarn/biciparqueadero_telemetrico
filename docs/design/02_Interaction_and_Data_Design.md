@@ -32,87 +32,146 @@ sequenceDiagram
 
     Note over Student, PERSIST: Fase 1: Inicio de sesión de monitoreo (Flujo Principal pasos 1 a 4)
     Student->>PWA: solicitarInicioMonitoreo(studentId, bicycleId, tagHash)
+    activate PWA
     PWA->>API: postStartMonitoring(studentId, bicycleId, tagHash)
+    activate API
     API->>MONITOR: start(studentId, bicycleId, tagHash)
+    activate MONITOR
     MONITOR->>PERSIST: findActiveByTagHash(tagHash)
+    activate PERSIST
     alt Sin sesión activa previa para ese tagHash (REQ-USR-003 BR-01)
         PERSIST-->>MONITOR: emptyList
+    else Alternativa A3: Ya existe una sesión activa para ese tagHash (REQ-USR-003 BR-01, Escenario 6)
+        PERSIST-->>MONITOR: activeSessionList
+    end
+    deactivate PERSIST
+
+    alt Sin sesión activa previa para ese tagHash (REQ-USR-003 BR-01)
         MONITOR->>PERSIST: save(newMonitoringSession)
+        activate PERSIST
         PERSIST-->>MONITOR: sessionSaved
+        deactivate PERSIST
         MONITOR->>NOTIF: sendSessionConfirmation(sessionId, studentId, IN_MONITORING)
+        activate NOTIF
         NOTIF-->>MONITOR: SAVED_AND_SENT
+        deactivate NOTIF
         MONITOR-->>API: MonitoringSession(sessionId, temporaryTokenHash, IN_MONITORING)
         API-->>PWA: 201 Created (sessionView)
         PWA-->>Student: Confirmación «En monitoreo» + identificador temporal
     else Alternativa A3: Ya existe una sesión activa para ese tagHash (REQ-USR-003 BR-01, Escenario 6)
-        PERSIST-->>MONITOR: activeSessionList
         MONITOR-->>API: DuplicateActiveSessionError
         API-->>PWA: 409 Conflict (sesión ya activa)
         PWA-->>Student: Informa que la bicicleta ya tiene una sesión activa
     end
+    deactivate MONITOR
+    deactivate API
+    deactivate PWA
 
     Note over EDGE, NOTIF: Fase 2: Verificación periódica de presencia desde el borde (Pasos 5 a 7)
     EDGE->>BROKER: publishTelemetry(NodeTelemetryPayload)
+    activate EDGE
+    activate BROKER
+    deactivate EDGE
     BROKER->>TELEMETRY: deliverEvent(NodeTelemetryPayload)
+    activate TELEMETRY
     TELEMETRY->>PERSIST: claim(messageId, receivedAt)
+    activate PERSIST
     alt Mensaje nuevo (ACCEPTED)
         PERSIST-->>TELEMETRY: true
+    else Mensaje MQTT duplicado por QoS 1 (DUPLICATE)
+        PERSIST-->>TELEMETRY: false
+    end
+    deactivate PERSIST
+
+    alt Mensaje nuevo (ACCEPTED)
         alt Lector RFID operativo (readerHealthy == true)
             TELEMETRY->>MONITOR: processValidated(TagScanOutcome(messageId, nodeId, tagHash, detected, observedAt))
+            activate MONITOR
             MONITOR->>PERSIST: findActiveByTagHash(tagHash)
+            activate PERSIST
             PERSIST-->>MONITOR: [activeSession]
+            deactivate PERSIST
             alt Alternativa A1: Bicicleta detectada (detected == true)
                 MONITOR->>MONITOR: recordDetected(observedAt) [consecutiveMisses = 0]
                 MONITOR->>PERSIST: save(activeSession)
+                activate PERSIST
                 PERSIST-->>MONITOR: sessionUpdated
-                MONITOR-->>TELEMETRY: processed(IN_MONITORING)
+                deactivate PERSIST
+                MONITOR-->>TELEMETRY: return (void - IN_MONITORING)
             else Bicicleta NO detectada (detected == false)
                 MONITOR->>MONITOR: recordMiss(observedAt, threshold = 3)
                 MONITOR->>PERSIST: save(activeSession)
+                activate PERSIST
                 PERSIST-->>MONITOR: sessionUpdated
+                deactivate PERSIST
                 opt Se alcanzaron 3 fallos consecutivos y el incidente no ha sido alertado (REQ-USR-003 BR-02, RNF-PRD-003)
                     MONITOR->>NOTIF: sendAbsenceAlert(sessionId, studentId)
+                    activate NOTIF
                     alt Canal de notificaciones disponible
                         NOTIF-->>MONITOR: SAVED_AND_SENT
                     else Excepción E2: Servicio de notificaciones no responde (REQ-USR-003 Escenario 7)
                         NOTIF-->>MONITOR: DELIVERY_FAILED (registra fallo sin declarar entrega)
                     end
+                    deactivate NOTIF
                 end
-                MONITOR-->>TELEMETRY: processed(status)
+                MONITOR-->>TELEMETRY: return (void - status actualizado)
             end
+            deactivate MONITOR
         else Excepción E1: Falla técnica del lector (readerHealthy == false, REQ-USR-003 BR-04)
             TELEMETRY->>MONITOR: processValidated(ReaderFaultOutcome(messageId, nodeId, errorCode, observedAt))
+            activate MONITOR
             MONITOR->>MONITOR: recordReaderFault(observedAt) [status = READ_ERROR, sin sumar fallo]
             MONITOR->>PERSIST: save(activeSession)
+            activate PERSIST
             PERSIST-->>MONITOR: sessionUpdated
-            MONITOR-->>TELEMETRY: processed(READ_ERROR)
+            deactivate PERSIST
+            MONITOR-->>TELEMETRY: return (void - READ_ERROR)
+            deactivate MONITOR
         end
+        TELEMETRY-->>BROKER: ackProcessed(ACCEPTED)
     else Mensaje MQTT duplicado por QoS 1 (DUPLICATE)
-        PERSIST-->>TELEMETRY: false
         TELEMETRY-->>BROKER: ackDuplicateIgnored(DUPLICATE)
     end
+    deactivate TELEMETRY
+    deactivate BROKER
 
     Note over Student, PERSIST: Fase 3: Finalización voluntaria al retirar la bicicleta (Pasos 8 y 9)
     Student->>PWA: solicitarFinalizarMonitoreo(sessionId)
+    activate PWA
     PWA->>API: postStopMonitoring(studentId, sessionId)
+    activate API
     API->>MONITOR: stop(studentId, sessionId)
+    activate MONITOR
     MONITOR->>PERSIST: findByIdAndStudent(sessionId, studentId)
+    activate PERSIST
     alt Existe sesión activa válida (Escenario 5)
         PERSIST-->>MONITOR: activeSession
+    else Alternativa A2: Solicitud de finalización sin sesión activa (Escenario 7)
+        PERSIST-->>MONITOR: nullOrFinishedSession
+    end
+    deactivate PERSIST
+
+    alt Existe sesión activa válida (Escenario 5)
         MONITOR->>MONITOR: close(now) [status = MONITORING_FINISHED, BR-03]
         MONITOR->>PERSIST: save(closedSession)
+        activate PERSIST
         PERSIST-->>MONITOR: sessionClosed
+        deactivate PERSIST
         MONITOR->>NOTIF: sendSessionConfirmation(sessionId, studentId, MONITORING_FINISHED)
+        activate NOTIF
         NOTIF-->>MONITOR: SAVED_AND_SENT
+        deactivate NOTIF
         MONITOR-->>API: StopResult.CLOSED
         API-->>PWA: 200 OK (MONITORING_FINISHED)
         PWA-->>Student: Confirmación «Monitoreo finalizado» y alertas desactivadas
     else Alternativa A2: Solicitud de finalización sin sesión activa (Escenario 7)
-        PERSIST-->>MONITOR: nullOrFinishedSession
         MONITOR-->>API: StopResult.NO_ACTIVE_SESSION
         API-->>PWA: 404 Not Found (sin sesión activa)
         PWA-->>Student: Informa que no existe una sesión activa para finalizar
     end
+    deactivate MONITOR
+    deactivate API
+    deactivate PWA
 ```
 
 | Use Case step or flow | Message(s) in the diagram | Information exchanged | Operation defined in (Deliverable 1) |
@@ -143,14 +202,28 @@ sequenceDiagram
 
     Note over EDGE, PERSIST: Parte A: Sincronización de cupos desde visión local en el borde (Pasos 1 a 5 de REQ-USR-002)
     EDGE->>BROKER: publishTelemetry(NodeTelemetryPayload[occupiedCount, cameraHealthy])
+    activate EDGE
+    activate BROKER
+    deactivate EDGE
     BROKER->>TELEMETRY: deliverEvent(NodeTelemetryPayload)
+    activate TELEMETRY
     TELEMETRY->>PERSIST: claim(messageId, receivedAt)
+    activate PERSIST
     alt Mensaje nuevo y esquema válido (ACCEPTED)
         PERSIST-->>TELEMETRY: true
+    else Excepción E2: Mensaje MQTT duplicado (DUPLICATE)
+        PERSIST-->>TELEMETRY: false
+    end
+    deactivate PERSIST
+
+    alt Mensaje nuevo y esquema válido (ACCEPTED)
         alt Cámara y nodo operativos (cameraHealthy == true)
             TELEMETRY->>PARKING: updateFromObservation(OccupancyCountOutcome(messageId, nodeId, occupiedCount, observedAt))
+            activate PARKING
             PARKING->>PERSIST: findByNodeId(nodeId)
+            activate PERSIST
             PERSIST-->>PARKING: BicycleParkingLot(lotId, maxCapacity, currentOccupied)
+            deactivate PERSIST
             PARKING->>PARKING: applyOccupancy(occupiedCount, observedAt)
             alt Alternativa A1: Ocupación alcanza o supera capacidad máxima (occupiedCount >= maxCapacity, BR-02)
                 PARKING->>PARKING: fijar availableSpots = 0 y availabilityStatus = FULL
@@ -158,31 +231,50 @@ sequenceDiagram
                 PARKING->>PARKING: fijar availableSpots = maxCapacity - occupiedCount y availabilityStatus = AVAILABLE
             end
             PARKING->>PERSIST: save(updatedBicycleParkingLot)
+            activate PERSIST
             PERSIST-->>PARKING: lotSaved
+            deactivate PERSIST
             PARKING-->>TELEMETRY: availabilitySynchronized
+            deactivate PARKING
         else Excepción E1: Fallo de cámara o nodo en el borde (cameraHealthy == false)
             TELEMETRY->>PARKING: updateFromObservation(ReaderFaultOutcome(messageId, nodeId, errorCode, observedAt))
+            activate PARKING
             PARKING->>PERSIST: findByNodeId(nodeId)
+            activate PERSIST
             PERSIST-->>PARKING: BicycleParkingLot
+            deactivate PERSIST
             PARKING->>PARKING: markNodeFault(observedAt) [availabilityStatus = READ_ERROR]
             PARKING->>PERSIST: save(updatedBicycleParkingLot)
+            activate PERSIST
             PERSIST-->>PARKING: faultSaved
+            deactivate PERSIST
             PARKING-->>TELEMETRY: nodeFaultRecorded
+            deactivate PARKING
         end
+        TELEMETRY-->>BROKER: ackProcessed(ACCEPTED)
     else Excepción E2: Mensaje MQTT duplicado (DUPLICATE)
-        PERSIST-->>TELEMETRY: false
         TELEMETRY-->>BROKER: ackDuplicateIgnored(DUPLICATE)
     end
+    deactivate TELEMETRY
+    deactivate BROKER
 
     Note over Student, PERSIST: Parte B: Consulta de cupos disponibles en tiempo real por el biciusuario (Pasos 6 y 7 de REQ-USR-002)
     Student->>PWA: abrirMapaDisponibilidadCampus()
+    activate PWA
     PWA->>API: getParkingLotsAvailability()
+    activate API
     API->>MAP: listCampusAvailability()
+    activate MAP
     MAP->>PERSIST: findAllActiveLots()
+    activate PERSIST
     PERSIST-->>MAP: List<BicycleParkingLot>
+    deactivate PERSIST
     MAP-->>API: AvailabilityMapView(lots, availableSpots, availabilityStatus, lastUpdatedAt)
+    deactivate MAP
     API-->>PWA: 200 OK (AvailabilityMapView JSON)
+    deactivate API
     PWA-->>Student: Renderiza cupos exactos («Disponibles: X» o «Lleno 100%» o «Error de lectura»)
+    deactivate PWA
 ```
 
 | Use Case step or flow | Message(s) in the diagram | Information exchanged | Operation defined in (Deliverable 1) |
