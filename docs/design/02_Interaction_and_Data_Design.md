@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Team** | G4IS (Team 6) |
+| **Team** | G6IS (Team 6) |
 | **Members** | Fabian Ricardo Tobar Numesqui (@frtobarn); Johan Mateo Velasquez Sarmiento (@mattsar); Juan David Miguez Alba (@D1010A1011); Juan Sebastian Bernal Jimenez (@sebas2404); Rosario Isabel Agudelo Murrillo (@Riam14) |
 | **Status** | Ready for review |
 | **Date** | 2026-10-25 |
@@ -97,7 +97,7 @@ sequenceDiagram
                 activate PERSIST
                 PERSIST-->>MONITOR: sessionUpdated
                 deactivate PERSIST
-                MONITOR-->>TELEMETRY: return (void - IN_MONITORING)
+                MONITOR-->>TELEMETRY: ObservationProcessingSummary(SESSION_RESET_DETECTED, IN_MONITORING, 0, NOT_APPLICABLE)
             else Bicicleta NO detectada (detected == false)
                 MONITOR->>MONITOR: recordMiss(observedAt, threshold = 3)
                 MONITOR->>PERSIST: save(activeSession)
@@ -114,18 +114,22 @@ sequenceDiagram
                     end
                     deactivate NOTIF
                 end
-                MONITOR-->>TELEMETRY: return (void - status actualizado)
+                MONITOR-->>TELEMETRY: ObservationProcessingSummary(actionTaken, status, consecutiveMisses, notificationResult)
             end
             deactivate MONITOR
         else Excepción E1: Falla técnica del lector (readerHealthy == false, REQ-USR-003 BR-04)
             TELEMETRY->>MONITOR: processValidated(ReaderFaultOutcome(messageId, nodeId, errorCode, observedAt))
             activate MONITOR
+            MONITOR->>PERSIST: findActiveByNodeId(nodeId)
+            activate PERSIST
+            PERSIST-->>MONITOR: activeSessionsInNode
+            deactivate PERSIST
             MONITOR->>MONITOR: recordReaderFault(observedAt) [status = READ_ERROR, sin sumar fallo]
             MONITOR->>PERSIST: save(activeSession)
             activate PERSIST
             PERSIST-->>MONITOR: sessionUpdated
             deactivate PERSIST
-            MONITOR-->>TELEMETRY: return (void - READ_ERROR)
+            MONITOR-->>TELEMETRY: ObservationProcessingSummary(READER_FAULT_RECORDED, READ_ERROR, consecutiveMisses, NOT_APPLICABLE)
             deactivate MONITOR
         end
         TELEMETRY-->>BROKER: ackProcessed(ACCEPTED)
@@ -473,7 +477,13 @@ Siguiendo el principio de que **compartir información no significa compartir su
 Se especifica el contrato completo para la interacción crítica donde la ingesta de telemetría entrega una observación validada al componente de monitoreo de sesiones (como se modeló en el Taller de Clase 13).
 
 **Interaction chosen** (from diagram 1.1, message `TELEMETRY ->> MONITOR: processValidated(outcome : ObservationOutcome)` through interface `MonitoringObservationPort`):
-> Acuerdo de colaboración entre el componente **Ingesta y Validación de Telemetría (`TELEMETRY`)** (invocador) y el componente **Gestión de Sesiones y Alertas de Monitoreo (`MONITOR`)** (proveedor, implementado por `MonitoringUseCaseService`) a través del puerto `MonitoringObservationPort`.
+> Acuerdo de colaboración entre el componente **Ingesta y Validación de Telemetría (`TELEMETRY`)** (invocador) y el componente
+**Desambiguación explícita de la firma `processValidated(outcome : ObservationOutcome) : ObservationProcessingSummary`:**
+> 1. **Sobre el parámetro de entrada (`outcome : ObservationOutcome`):** Aunque `ObservationOutcome` es una clase abstracta base, en tiempo de ejecución **nunca es una estructura vacía**. Siempre contiene los atributos comunes de trazabilidad (`messageId : String`, `nodeId : String`, `observedAt : Instant`) y se instancia polimórficamente en uno de los subtipos concretos según el estado del hardware reportado por el nodo:
+>    - **`TagScanOutcome` (cuando `readerHealthy == true`):** Incluye además `tagHash : String` y `detected : boolean`. Permite evaluar presencia (`true`) o ausencia (`false`) sobre una sesión activa.
+>    - **`ReaderFaultOutcome` (cuando `readerHealthy == false`):** Incluye además `errorCode : String` y **omite intencionalmente** el campo `detected`, garantizando por tipos que una falla técnica del lector nunca pueda evaluarse como una ausencia de la bicicleta (`REQ-USR-003` BR-04).
+> 2. **Sobre el valor de retorno (`ObservationProcessingSummary` en lugar de `void`):** En versiones preliminares del diseño el método aparecía con retorno `void` (o como `return (void)` en el diagrama de secuencia). Para eliminar toda ambigüedad entre vistas, se unificó la firma en ambos entregables devolviendo el objeto de valor inmutable `ObservationProcessingSummary(actionTaken, resultingSessionStatus, currentConsecutiveMisses, notificationResult)`. De esta forma, `TELEMETRY` y las pruebas automatizadas reciben confirmación explícita del efecto producido sin romper el encapsulamiento de `MonitoringSession`.
+**Gestión de Sesiones y Alertas de Monitoreo (`MONITOR`)** (proveedor, implementado por `MonitoringUseCaseService`) a través del puerto `MonitoringObservationPort`.
 
 | Element | Specification |
 |---|---|

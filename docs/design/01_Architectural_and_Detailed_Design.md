@@ -230,6 +230,7 @@ classDiagram
         -temporaryTokenHash : String
         -studentId : String
         -tagHash : String
+        -nodeId : String
         -status : SessionStatus
         -consecutiveMisses : int
         -lastObservedAt : Instant
@@ -253,6 +254,7 @@ classDiagram
     class MonitoringSessionRepository {
         <<interface>>
         +findActiveByTagHash(tagHash : String) List~MonitoringSession~
+        +findActiveByNodeId(nodeId : String) List~MonitoringSession~
         +findByIdAndStudent(sessionId : String, studentId : String) MonitoringSession
         +save(session : MonitoringSession) void
     }
@@ -266,6 +268,28 @@ classDiagram
     class MonitoringObservationPort {
         <<interface>>
         +processValidated(outcome : ObservationOutcome) ObservationProcessingSummary
+    }
+
+    class ObservationOutcome {
+        <<abstract>>
+        -messageId : String
+        -nodeId : String
+        -observedAt : Instant
+        +getMessageId() String
+        +getNodeId() String
+        +getObservedAt() Instant
+    }
+
+    class TagScanOutcome {
+        -tagHash : String
+        -detected : bool
+        +getTagHash() String
+        +isDetected() bool
+    }
+
+    class ReaderFaultOutcome {
+        -errorCode : String
+        +getErrorCode() String
     }
 
     class SessionStatus {
@@ -305,7 +329,10 @@ classDiagram
         NO_ACTIVE_SESSION_IGNORED
     }
 
+    ObservationOutcome <|-- TagScanOutcome : especializa lectura RFID
+    ObservationOutcome <|-- ReaderFaultOutcome : especializa fallo técnico
     MonitoringUseCaseService ..|> MonitoringObservationPort : implementa
+    MonitoringUseCaseService ..> ObservationOutcome : recibe y evalúa
     MonitoringUseCaseService ..> ObservationProcessingSummary : retorna resumen de
     ObservationProcessingSummary "1" --> "1" ProcessingAction : clasifica con
     ObservationProcessingSummary "1" --> "1" DeliveryResult : reporta entrega
