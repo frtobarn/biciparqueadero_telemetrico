@@ -1,2 +1,76 @@
 services:
-  
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bike_guardian_backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - MONGO_URI=mongodb://mongodb:27017/bike_guardian
+      - REDIS_URL=redis://redis:6379
+      - MQTT_BROKER=mqtt://mosquitto:1883
+    depends_on:
+      - mongodb
+      - redis
+      - mosquitto
+    networks:
+      - bike_network
+
+  mongodb:
+    image: mongo:7.0
+    container_name: bike_guardian_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - bike_network
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: bike_guardian_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - bike_network
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: bike_guardian_mqtt
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    networks:
+      - bike_network
+
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: bike_guardian_frontend_dev
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - .:/app
+    ports:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
+    # Ahora llamamos a pnpm directamente de forma nativa
+    command: pnpm dev --host 0.0.0.0
+
+volumes:
+  mongo_data:
+  redis_data:
+  mosquitto_data:
+  mosquitto_log:
+
+networks:
+  bike_network:
+    driver: bridge
