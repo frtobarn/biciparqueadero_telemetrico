@@ -1,0 +1,27 @@
+# Override para el server GCP (CentOS compartido).
+# Uso: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Diferencias con el modo dev:
+#  - No se montan los volúmenes de código (la imagen es inmutable).
+#  - El frontend corre en modo "preview" sobre el build de producción.
+#  - Se mantiene el broker MQTT solo en loopback (la RPi entra por túnel SSH).
+
+services:
+  backend:
+    command: npm start
+    environment:
+      NODE_ENV: production
+    volumes: []
+
+  frontend:
+    # Sirve el build estático con vite preview (sin hot-reload).
+    command: sh -c "npm run build && npm run preview -- --host 0.0.0.0 --port 5173"
+    environment:
+      NODE_ENV: production
+    volumes: []
+
+  edge-node:
+    # En el server el simulador queda disponible, pero puedes apagarlo con:
+    #   docker compose stop edge-node
+    # cuando la RPi real esté publicando por el túnel SSH.
+    restart: unless-stopped

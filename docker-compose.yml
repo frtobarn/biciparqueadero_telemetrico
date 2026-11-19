@@ -1,75 +1,122 @@
+# Walking Skeleton — BikeGuardian (G6IS / Team 6)
+# Modo DESARROLLO (hot-reload). Levanta el flujo completo:
+#   edge-node --MQTT--> mosquitto --> backend --> mongodb --> frontend
+#
+# Local:   docker compose up --build
+# Server:  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Diseño de referencia: ADR-0003 (Fastify+MQTT), ADR-0004 (MongoDB fuente de verdad),
+# ADR-0010 (estructura infra/ y variables UPPER_SNAKE_CASE).
+
 services:
+  mongodb:
+    image: mongo:7.0
+    container_name: bike_guardian_mongo
+    restart: unless-stopped
+    # Sin publicar puerto al host: solo accesible dentro de bike_network (server compartido).
+    volumes:
+      - mongo_data:/data/db
+      - ./infra/mongo/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - bike_network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: bike_guardian_mqtt
+    restart: unless-stopped
+    # Solo loopback del host: la RPi publica por un túnel SSH (nunca expuesto a internet).
+    ports:
+      - "127.0.0.1:${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    networks:
+      - bike_network
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -t '$$SYS/#' -C 1 -W 2 -h localhost >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: bike_guardian_backend
-    ports:
-      - "3000:3000"
+    restart: unless-stopped
+    command: npm run dev
     environment:
-      - NODE_ENV=development
-      - MONGO_URI=mongodb://mongodb:27017/bike_guardian
-      - REDIS_URL=redis://redis:6379
-      - MQTT_BROKER=mqtt://mosquitto:1883
+      NODE_ENV: development
+      API_PORT: "3000"
+      MONGO_URI: "mongodb://mongodb:27017/${MONGO_DB:-bike_guardian}"
+      MQTT_BROKER_URL: "mqtt://mosquitto:1883"
+      TELEMETRY_TOPIC: "bikeguardian/v1/nodes/+/telemetry"
+    ports:
+      - "${API_PORT:-3000}:3000"
+    # Volúmenes para hot-reload (node --watch). node_modules vive en la imagen.
+    volumes:
+      - ./backend:/app
+      - backend_node_modules:/app/node_modules
     depends_on:
-      - mongodb
-      - redis
-      - mosquitto
+      mongodb:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
     networks:
       - bike_network
 
-  mongodb:
-    image: mongo:7.0
-    container_name: bike_guardian_mongo
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-    networks:
-      - bike_network
-
-  redis:
-    image: redis:7.2-alpine
-    container_name: bike_guardian_redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - bike_network
-
-  mosquitto:
-    image: eclipse-mosquitto:2.0
-    container_name: bike_guardian_mqtt
-    ports:
-      - "1883:1883"
-    volumes:
-      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
-      - mosquitto_data:/mosquitto/data
-      - mosquitto_log:/mosquitto/log
-    networks:
-      - bike_network
-
-  frontend-dev:
+  frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
-    container_name: bike_guardian_frontend_dev
-    user: "${UID:-1000}:${GID:-1000}"
-    volumes:
-      - .:/app
-    ports:
-      - "5173:5173"
+    container_name: bike_guardian_frontend
+    restart: unless-stopped
+    command: npm run dev -- --host 0.0.0.0
     environment:
-      - NODE_ENV=development
-    # Ahora llamamos a pnpm directamente de forma nativa
-    command: pnpm dev --host 0.0.0.0
+      NODE_ENV: development
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - bike_network
+
+  # Simulador del Nodo de Borde: publica señales de salud por MQTT para que el
+  # esqueleto arranque end-to-end sin depender de la RPi. En la demo real se apaga
+  # este servicio y la RPi publica por túnel SSH (ver README).
+  edge-node:
+    build:
+      context: ./edge-node
+      dockerfile: Dockerfile
+    container_name: bike_guardian_edge_sim
+    restart: unless-stopped
+    environment:
+      MQTT_BROKER_URL: "mqtt://mosquitto:1883"
+      NODE_ID: "node_ing_401"
+      PUBLISH_INTERVAL_MS: "5000"
+    depends_on:
+      mosquitto:
+        condition: service_started
+    networks:
+      - bike_network
 
 volumes:
   mongo_data:
-  redis_data:
   mosquitto_data:
   mosquitto_log:
+  backend_node_modules:
+  frontend_node_modules:
 
 networks:
   bike_network:

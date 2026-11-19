@@ -1,0 +1,13 @@
+{
+  "name": "bike-guardian-edge-sim",
+  "version": "0.1.0",
+  "description": "Simulador del nodo de borde para el Walking Skeleton: publica telemetría por MQTT",
+  "type": "module",
+  "main": "src/edge-publisher.js",
+  "scripts": {
+    "start": "node src/edge-publisher.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.10.0"
+  }
+}

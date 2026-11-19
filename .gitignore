@@ -1,0 +1,18 @@
+credentiasls/*
+
+# Dependencias (se instalan dentro de la imagen/contenedor)
+node_modules/
+**/node_modules/
+
+# Variables de entorno reales (usar .env.example como plantilla)
+.env
+
+# Artefactos de build
+dist/
+**/dist/
+
+# Logs
+*.log
+
+# Metadatos de WSL/Windows
+*.Zone.Identifier
