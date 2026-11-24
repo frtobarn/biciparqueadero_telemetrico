@@ -1,5 +1,9 @@
 credentiasls/*
 
+# Material de liderazgo privado (NO versionar): libreto, banco de preguntas y simulacros.
+_private/
+**/_private/
+
 # Dependencias (se instalan dentro de la imagen/contenedor)
 node_modules/
 **/node_modules/
