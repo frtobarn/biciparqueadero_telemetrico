@@ -1,23 +1,27 @@
 {
   "name": "bike-guardian-backend",
   "version": "0.1.0",
-  "description": "Walking Skeleton backend — Fastify + MQTT + MongoDB (ADR-0003, ADR-0004)",
+  "description": "Walking Skeleton backend \u2014 Fastify + MQTT + MongoDB (ADR-0003, ADR-0004)",
   "type": "module",
   "main": "src/app.ts",
   "scripts": {
     "start": "tsx src/app.ts",
     "dev": "tsx watch src/app.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:db:01": "tsx scripts/test-t-db-01.ts",
+    "test:db:02": "tsx scripts/test-t-db-02.ts",
+    "test:db:03": "tsx scripts/test-t-db-03.ts",
+    "test:db:unit": "tsx --test scripts/repositories.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.0",
     "@fastify/mongodb": "^9.0.0",
     "fastify": "^5.0.0",
-    "mongodb": "^7.9.1",
+    "mongodb": "^6.22.0",
     "mqtt": "^5.10.0"
   },
   "devDependencies": {
-    "tsx": "^4.19.0",
+    "tsx": "^4.19.2",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }

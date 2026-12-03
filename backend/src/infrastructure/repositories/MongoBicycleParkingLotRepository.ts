@@ -1,18 +1,14 @@
-//T-DB-003 Archivo temporal necesario para validación
+// T-DB-03 — adaptador MongoDB del Contrato 03.
 
 import type { Collection } from 'mongodb';
 
-import type { BicycleParkingLot } from
-        '../../core/domain/bicycle-parking-lot.js';
+import { BicycleParkingLot, type ParkingLotStatus } from
+        '../../core/domain/bicycle-parking-lot.ts';
 
 import type { BicycleParkingLotRepository } from
-        '../../core/ports/bicycle-parking-lot-repository.js';
+        '../../core/ports/bicycle-parking-lot-repository.ts';
 
-export type ParkingLotStatus =
-    | 'AVAILABLE'
-    | 'FULL'
-    | 'READ_ERROR'
-    | 'DISABLED';
+export type { ParkingLotStatus };
 
 export interface ParkingLotDocument {
     _id: string;
@@ -34,12 +30,40 @@ export interface ParkingLotMapper {
     toDocument(lot: BicycleParkingLot): ParkingLotDocument;
 }
 
+// Mapeo explícito: _id de MongoDB <-> lotId del dominio. No usa casts.
+export const parkingLotMapper: ParkingLotMapper = {
+    toDomain(doc) {
+        return new BicycleParkingLot({
+            lotId: doc._id,
+            name: doc.name,
+            assignedNodeId: doc.assignedNodeId,
+            location: doc.location,
+            maxCapacity: doc.maxCapacity,
+            currentOccupied: doc.currentOccupied,
+            availabilityStatus: doc.availabilityStatus,
+            lastUpdatedAt: doc.lastUpdatedAt
+        });
+    },
+    toDocument(lot) {
+        return {
+            _id: lot.lotId,
+            name: lot.name,
+            assignedNodeId: lot.assignedNodeId,
+            location: { ...lot.location },
+            maxCapacity: lot.maxCapacity,
+            currentOccupied: lot.currentOccupied,
+            availabilityStatus: lot.availabilityStatus,
+            lastUpdatedAt: new Date(lot.lastUpdatedAt)
+        };
+    }
+};
+
 export class MongoBicycleParkingLotRepository
     implements BicycleParkingLotRepository {
 
     constructor(
         private readonly collection: Collection<ParkingLotDocument>,
-        private readonly mapper: ParkingLotMapper
+        private readonly mapper: ParkingLotMapper = parkingLotMapper
     ) {}
 
     async findByNodeId(

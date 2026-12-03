@@ -2,6 +2,8 @@
 // infraestructura las implementa). El caso de uso depende de esta interfaz, no
 // del driver de MongoDB.
 
+import type { TelemetryMessageRepository } from './telemetry-message-repository.ts';
+
 // Señal de salud persistida (fuente de verdad que consulta la PWA).
 export interface TelemetrySignal {
   messageId: string;
@@ -13,10 +15,7 @@ export interface TelemetrySignal {
   receivedAt: Date;
 }
 
-export interface TelemetrySignalRepository {
-  // Reclama atómicamente el messageId para descartar duplicados de QoS 1.
-  // Devuelve true si es nuevo (ACCEPTED), false si ya existía (DUPLICATE).
-  claim(messageId: string, nodeId: string, observedAt: Date): Promise<boolean>;
+export interface TelemetrySignalRepository extends TelemetryMessageRepository {
   saveSignal(signal: TelemetrySignal): Promise<void>;
   findRecentSignals(limit?: number): Promise<TelemetrySignal[]>;
   deleteAllSignals(): Promise<number>;

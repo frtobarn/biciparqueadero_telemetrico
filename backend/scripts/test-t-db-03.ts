@@ -6,24 +6,14 @@ import { MongoClient } from 'mongodb';
 import {
     MongoBicycleParkingLotRepository,
     type ParkingLotDocument,
-    type ParkingLotMapper
-} from '../src/infrastructure/repositories/MongoBicycleParkingLotRepository.js';
-
-// Doble de prueba: permite comprobar MongoDB mientras
-// T-BCK-01 entrega la clase BicycleParkingLot.
-// No debe usarse como mapeador de producción.
-const testMapper: ParkingLotMapper = {
-    toDomain: doc =>
-        doc as unknown as ReturnType<ParkingLotMapper['toDomain']>,
-
-    toDocument: lot =>
-        lot as unknown as ParkingLotDocument
-};
+    parkingLotMapper
+} from '../src/infrastructure/repositories/MongoBicycleParkingLotRepository.ts';
 
 async function main(): Promise<void> {
     const client = new MongoClient(
         process.env.MONGO_URI ??
-        'mongodb://mongodb:27017/bike_guardian'
+        'mongodb://mongodb:27017/bike_guardian',
+        { serverSelectionTimeoutMS: 5000 }
     );
     let connected = false;
 
@@ -36,14 +26,24 @@ async function main(): Promise<void> {
         connected=true;
 
         const collection = client
-            .db('bike_guardian')
+            .db()
             .collection<ParkingLotDocument>('bicycle_parking_lots');
 
         const repository =
             new MongoBicycleParkingLotRepository(
-                collection,
-                testMapper
+                collection
             );
+
+        // El DoD exige consultar un parqueadero existente, no solo uno creado por la prueba.
+        const seedNodeId = process.env.TEST_SEED_NODE_ID;
+        const seed = await collection.findOne(seedNodeId
+            ? { assignedNodeId: seedNodeId }
+            : { _id: { $not: /^lot_test_/ } });
+        assert.ok(seed, 'No se encontró parqueadero semilla; ejecutar T-DB-01');
+        const seedLot = await repository.findByNodeId(seed.assignedNodeId);
+        assert.ok(seedLot);
+        assert.equal(seedLot.lotId, seed._id);
+        console.log('OK: findByNodeId devuelve parqueadero existente');
 
         const initialDoc: ParkingLotDocument = {
             _id: lotId,
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
         };
 
         // 1. Insertar parqueadero mediante save().
-        await repository.save(testMapper.toDomain(initialDoc));
+        await repository.save(parkingLotMapper.toDomain(initialDoc));
 
         assert.equal(
             await collection.countDocuments({ _id: lotId }),
@@ -74,7 +74,7 @@ async function main(): Promise<void> {
 
         assert.ok(byNode);
         assert.equal(
-            testMapper.toDocument(byNode)._id,
+            parkingLotMapper.toDocument(byNode)._id,
             lotId
         );
         console.log('OK: findByNodeId');
@@ -84,25 +84,25 @@ async function main(): Promise<void> {
 
         assert.ok(byId);
         assert.equal(
-            testMapper.toDocument(byId).assignedNodeId,
+            parkingLotMapper.toDocument(byId).assignedNodeId,
             nodeId
         );
         console.log('OK: findById');
 
         // 4. Actualizar ocupación mediante save().
         const updatedDoc: ParkingLotDocument = {
-            ...testMapper.toDocument(byId),
+            ...parkingLotMapper.toDocument(byId),
             currentOccupied: 18,
             lastUpdatedAt: new Date()
         };
 
-        await repository.save(testMapper.toDomain(updatedDoc));
+        await repository.save(parkingLotMapper.toDomain(updatedDoc));
 
         const updated = await repository.findById(lotId);
 
         assert.ok(updated);
         assert.equal(
-            testMapper.toDocument(updated).currentOccupied,
+            parkingLotMapper.toDocument(updated).currentOccupied,
             18
         );
 
@@ -110,21 +110,25 @@ async function main(): Promise<void> {
             await collection.countDocuments({ _id: lotId }),
             1
         );
-        console.log('OK: save actualiza sin duplicar');
+        assert.equal(updated.getAvailableSpots(), 7);
+        const raw = await collection.findOne({ _id: lotId });
+        assert.ok(raw && !Object.hasOwn(raw, 'availableSpots'));
+        assert.ok(raw.lastUpdatedAt instanceof Date);
+        console.log('OK: save actualiza sin duplicar ni persistir availableSpots');
 
         // 5. Verificar que se incluye en lotes activos.
         const active = await repository.findAllActiveLots();
 
         assert.ok(
             active.some(
-                lot => testMapper.toDocument(lot)._id === lotId
+                lot => parkingLotMapper.toDocument(lot)._id === lotId
             )
         );
         console.log('OK: findAllActiveLots incluye AVAILABLE');
 
         // 6. Cambiar estado a DISABLED.
         await repository.save(
-            testMapper.toDomain({
+            parkingLotMapper.toDomain({
                 ...updatedDoc,
                 availabilityStatus: 'DISABLED'
             })
@@ -135,7 +139,7 @@ async function main(): Promise<void> {
 
         assert.ok(
             !activeAfterDisable.some(
-                lot => testMapper.toDocument(lot)._id === lotId
+                lot => parkingLotMapper.toDocument(lot)._id === lotId
             )
         );
         console.log('OK: findAllActiveLots excluye DISABLED');
@@ -146,6 +150,7 @@ async function main(): Promise<void> {
         );
 
         assert.equal(missing, null);
+        assert.equal(await repository.findByNodeId(`missing_${uuid}`), null);
         console.log('OK: parqueadero inexistente devuelve null');
 
         console.log('T-DB-03: PRUEBAS SUPERADAS');
@@ -153,7 +158,7 @@ async function main(): Promise<void> {
     } finally {
         try {
             if (connected) {
-                await client.db('bike_guardian')
+                await client.db()
                     .collection<ParkingLotDocument>('bicycle_parking_lots')
                     .deleteOne({ _id: lotId });
                 console.log('OK:Parqueadero de prueba eliminado')
@@ -168,12 +173,3 @@ main().catch(error => {
     console.error('T-DB-03: PRUEBA FALLIDA', error);
     process.exitCode = 1;
 });
-/**
-Ejecutar en PS
-
-docker compose ps
-
-docker compose exec -T backend npx tsx scripts/test-t-db-03.ts
-
- Si hay error ejecutar docker compose up -d --build backend
- */

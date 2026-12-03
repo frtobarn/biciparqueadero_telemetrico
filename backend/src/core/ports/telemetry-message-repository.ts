@@ -1,4 +1,4 @@
-//T-DB-02 Archivo temporal y modificable, necesario para tarea
+// T-DB-02 — firma del Contrato 04; no modificar unilateralmente.
 export interface TelemetryMessageRepository {
     /**
      * Reclama atómicamente un messageId.

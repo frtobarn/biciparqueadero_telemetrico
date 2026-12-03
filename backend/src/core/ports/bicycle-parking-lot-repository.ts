@@ -1,6 +1,6 @@
 
 import type { BicycleParkingLot } from
-        '../domain/bicycle-parking-lot.js';
+        '../domain/bicycle-parking-lot.ts';
 
 export interface BicycleParkingLotRepository {
     findByNodeId(

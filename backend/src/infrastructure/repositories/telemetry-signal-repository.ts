@@ -8,26 +8,12 @@ import type {
   TelemetrySignalRepository,
 } from '../../core/ports/telemetry-signal-repository.ts';
 
-// Documento de control de idempotencia (processed_telemetry_messages).
-interface ProcessedMessageDoc {
-  _id: string;
-  nodeId: string;
-  observedAt: Date;
-  claimedAt: Date;
-}
-
-// Error del driver de MongoDB con código numérico (p. ej. 11000 = clave duplicada).
-function isDuplicateKeyError(err: unknown): boolean {
-  return (
-    typeof err === 'object' &&
-    err !== null &&
-    'code' in err &&
-    (err as { code?: number }).code === 11000
-  );
-}
+import { MongoTelemetryMessageRepository, type ProcessedTelemetryMessage } from './MongoTelemetryMessageRepository.ts';
 
 export function createTelemetrySignalRepository(db: Db): TelemetrySignalRepository {
-  const processed = db.collection<ProcessedMessageDoc>('processed_telemetry_messages');
+  const processed = new MongoTelemetryMessageRepository(
+    db.collection<ProcessedTelemetryMessage>('processed_telemetry_messages'),
+  );
   // Telemetría cruda recibida del edge (ADR-0004: "telemetría cruda"; en el skeleton
   // es una colección estándar, su migración a Time Series es trabajo futuro del ADR).
   const signals = db.collection<TelemetrySignal>('telemetry_raw');
@@ -35,19 +21,8 @@ export function createTelemetrySignalRepository(db: Db): TelemetrySignalReposito
   return {
     // Reclama atómicamente el messageId para descartar duplicados de QoS 1.
     // Devuelve true si es nuevo (ACCEPTED), false si ya existía (DUPLICATE).
-    async claim(messageId, nodeId, observedAt) {
-      try {
-        await processed.insertOne({
-          _id: messageId,
-          nodeId,
-          observedAt,
-          claimedAt: new Date(),
-        });
-        return true;
-      } catch (err) {
-        if (isDuplicateKeyError(err)) return false; // clave duplicada
-        throw err;
-      }
+    async claim(messageId, receivedAt) {
+      return processed.claim(messageId, receivedAt);
     },
 
     // Persiste la señal de salud recibida (fuente de verdad que consulta la PWA).
@@ -64,11 +39,9 @@ export function createTelemetrySignalRepository(db: Db): TelemetrySignalReposito
         .toArray();
     },
 
-    // Borra todas las señales y el registro de idempotencia (para la demo:
-    // vaciar y ver cómo se vuelven a llenar con lo que publica el edge).
+    // Borra las señales de la demo sin invalidar las claves de idempotencia.
     async deleteAllSignals() {
       const { deletedCount } = await signals.deleteMany({});
-      await processed.deleteMany({});
       return deletedCount;
     },
   };
