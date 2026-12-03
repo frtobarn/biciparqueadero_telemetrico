@@ -4,8 +4,9 @@
 //
 // Colecciones del esqueleto:
 //  - processed_telemetry_messages: control de idempotencia por messageId (ADR-0003).
-//  - telemetry_signals: señal de salud recibida del edge, con marca de tiempo
-//    (lo que el frontend consulta para demostrar el flujo end-to-end).
+//  - telemetry_raw: telemetría cruda recibida del edge, con marca de tiempo
+//    (ADR-0004: "telemetría cruda"; lo que el frontend consulta en el skeleton).
+//    Su migración a una colección Time Series queda como trabajo futuro (ADR-0004).
 
 const dbName = process.env.MONGO_INITDB_DATABASE || 'bike_guardian';
 const database = db.getSiblingDB(dbName);
@@ -15,22 +16,21 @@ if (!database.getCollectionNames().includes('processed_telemetry_messages')) {
     database.createCollection('processed_telemetry_messages');
 }
 database.processed_telemetry_messages.createIndex(
-  { claimedAt: 1 },
-  { name: 'ttl_claimedAt_24h', expireAfterSeconds: 60 * 60 * 24 }
+    { claimedAt: 1 },
+    { name: 'ttl_claimedAt_24h', expireAfterSeconds: 60 * 60 * 24 }
 );
 
-// Señales de salud/telemetría persistidas (fuente de verdad que consulta la PWA).
-if (!database.getCollectionNames().includes('telemetry_signals')) {
-    database.createCollection('telemetry_signals');
+// Telemetría cruda persistida (fuente de verdad que consulta la PWA en el skeleton).
+if (!database.getCollectionNames().includes('telemetry_raw')) {
+    database.createCollection('telemetry_raw');
 }
-database.telemetry_signals.createIndex({ nodeId: 1, observedAt: -1 });
-database.telemetry_signals.createIndex(
-  { messageId: 1 },
-  { name: 'uniq_messageId', unique: true }
+database.telemetry_raw.createIndex({ nodeId: 1, observedAt: -1 });
+database.telemetry_raw.createIndex(
+    { messageId: 1 },
+    { name: 'uniq_messageId', unique: true }
 );
 
 print(`[init-mongo] Base '${dbName}' inicializada: colecciones e índices creados.`);
-
 
 //T-DB-01 — Colección bicycle_parking_lots + seed + índices
 if (!database.getCollectionNames().includes('bicycle_parking_lots')) {

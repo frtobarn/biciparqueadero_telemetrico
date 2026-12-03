@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "description": "Walking Skeleton backend — Fastify + MQTT + MongoDB (ADR-0003, ADR-0004)",
   "type": "module",
-  "main": "src/app.js",
+  "main": "src/app.ts",
   "scripts": {
-    "start": "node src/app.js",
-    "dev": "node --watch src/app.js"
+    "start": "tsx src/app.ts",
+    "dev": "tsx watch src/app.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.0",
@@ -16,6 +17,7 @@
     "mqtt": "^5.10.0"
   },
   "devDependencies": {
+    "tsx": "^4.19.0",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
