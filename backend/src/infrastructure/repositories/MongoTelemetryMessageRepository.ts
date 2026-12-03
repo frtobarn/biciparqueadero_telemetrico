@@ -2,9 +2,9 @@
 
 import type { Collection } from 'mongodb';
 import type { TelemetryMessageRepository } from
-        '../../core/ports/telemetry-message-repository.js';
+        '../../core/ports/telemetry-message-repository.ts';
 
-interface ProcessedTelemetryMessage {
+export interface ProcessedTelemetryMessage {
     _id: string;
     receivedAt: Date;
     claimedAt: Date;
@@ -21,7 +21,7 @@ export class MongoTelemetryMessageRepository
         messageId: string,
         receivedAt: Date
     ): Promise<boolean> {
-        if (!messageId.trim()) {
+        if (typeof messageId !== 'string' || !messageId.trim()) {
             throw new Error('messageId no puede estar vacío');
         }
 

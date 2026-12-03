@@ -4,11 +4,12 @@ WORKDIR /app
 
 # Copiar manifiestos de dependencias
 COPY package.json ./
-# Copiamos el package-lock.json en caso de que ya lo hayas generado localmente
-COPY package-lock.json* ./
 
 # Instalar dependencias
-RUN npm install
+RUN npm install --include=dev --no-package-lock
+RUN test -x node_modules/.bin/tsx
+#Si ls: /app/node_modules/.bin/tsx: No such file or directory, ejecutar
+# docker compose run --rm --no-deps --entrypoint npm backend install --include=dev --no-package-lock
 
 # Copiar el código fuente completo
 COPY . .

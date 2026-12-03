@@ -45,7 +45,8 @@ export function createTelemetryIngestionService(
     async accept(observation) {
       const { messageId, nodeId, observedAt } = observation;
 
-      const isNew = await repository.claim(messageId, nodeId, observedAt);
+      const receivedAt = new Date();
+      const isNew = await repository.claim(messageId, receivedAt);
       if (!isNew) {
         return { result: 'DUPLICATE', messageId };
       }
@@ -57,7 +58,7 @@ export function createTelemetryIngestionService(
         status: observation.status,
         uptimeSeconds: observation.uptimeSeconds ?? null,
         observedAt,
-        receivedAt: new Date(),
+        receivedAt,
       });
 
       return { result: 'ACCEPTED', messageId };
@@ -69,7 +70,7 @@ export function createTelemetryIngestionService(
       const observedAt = new Date();
       const messageId = randomUUID();
 
-      await repository.claim(messageId, 'manual', observedAt);
+      await repository.claim(messageId, observedAt);
       await repository.saveSignal({
         messageId,
         nodeId: 'manual',
