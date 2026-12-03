@@ -1,7 +1,17 @@
 // Rutas HTTP (capa de presentación). Delgadas: validan/serializan con esquemas
 // JSON de Fastify y delegan en el caso de uso. Sin lógica de negocio ni acceso a BD.
 
-export async function registerTelemetryRoutes(app, { ingestionService }) {
+import type { FastifyInstance } from 'fastify';
+import type { TelemetryIngestionService } from '../../../core/use-cases/telemetry-ingestion-service.ts';
+
+interface TelemetryRoutesDeps {
+  ingestionService: TelemetryIngestionService;
+}
+
+export async function registerTelemetryRoutes(
+  app: FastifyInstance,
+  { ingestionService }: TelemetryRoutesDeps,
+): Promise<void> {
   // Estado de la API y de la base de datos (lo usan el healthcheck y el panel de la UI).
   app.get('/api/v1/health', {
     schema: {
@@ -19,7 +29,7 @@ export async function registerTelemetryRoutes(app, { ingestionService }) {
   }, async () => {
     let database = 'down';
     try {
-      await app.mongo.db.command({ ping: 1 });
+      await app.mongo.db!.command({ ping: 1 });
       database = 'up';
     } catch {
       database = 'down';
@@ -28,7 +38,7 @@ export async function registerTelemetryRoutes(app, { ingestionService }) {
   });
 
   // Últimas señales persistidas (lo que demuestra el flujo edge -> MQTT -> DB -> UI).
-  app.get('/api/v1/signals', {
+  app.get<{ Querystring: { limit?: number } }>('/api/v1/signals', {
     schema: {
       querystring: {
         type: 'object',
@@ -65,7 +75,7 @@ export async function registerTelemetryRoutes(app, { ingestionService }) {
   });
 
   // Escribir una señal manual desde la PWA (demuestra escritura en la DB).
-  app.post('/api/v1/signals', {
+  app.post<{ Body: { note?: string } }>('/api/v1/signals', {
     schema: {
       body: {
         type: 'object',

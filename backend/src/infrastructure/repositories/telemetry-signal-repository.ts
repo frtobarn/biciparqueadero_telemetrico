@@ -1,10 +1,36 @@
-// Adaptador de persistencia MongoDB para el esqueleto (implementa el "puerto"
+// Adaptador de persistencia MongoDB para el esqueleto (implementa el puerto
 // de telemetría usado por el caso de uso). Driver nativo vía @fastify/mongodb
 // (ADR-0004: sin Mongoose). El acceso a datos vive solo en esta capa (ADR-0003).
 
-export function createTelemetrySignalRepository(db) {
-  const processed = db.collection('processed_telemetry_messages');
-  const signals = db.collection('telemetry_signals');
+import type { Db } from 'mongodb';
+import type {
+  TelemetrySignal,
+  TelemetrySignalRepository,
+} from '../../core/ports/telemetry-signal-repository.ts';
+
+// Documento de control de idempotencia (processed_telemetry_messages).
+interface ProcessedMessageDoc {
+  _id: string;
+  nodeId: string;
+  observedAt: Date;
+  claimedAt: Date;
+}
+
+// Error del driver de MongoDB con código numérico (p. ej. 11000 = clave duplicada).
+function isDuplicateKeyError(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    (err as { code?: number }).code === 11000
+  );
+}
+
+export function createTelemetrySignalRepository(db: Db): TelemetrySignalRepository {
+  const processed = db.collection<ProcessedMessageDoc>('processed_telemetry_messages');
+  // Telemetría cruda recibida del edge (ADR-0004: "telemetría cruda"; en el skeleton
+  // es una colección estándar, su migración a Time Series es trabajo futuro del ADR).
+  const signals = db.collection<TelemetrySignal>('telemetry_raw');
 
   return {
     // Reclama atómicamente el messageId para descartar duplicados de QoS 1.
@@ -19,7 +45,7 @@ export function createTelemetrySignalRepository(db) {
         });
         return true;
       } catch (err) {
-        if (err && err.code === 11000) return false; // clave duplicada
+        if (isDuplicateKeyError(err)) return false; // clave duplicada
         throw err;
       }
     },
