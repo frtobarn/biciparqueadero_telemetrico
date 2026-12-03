@@ -18,5 +18,5 @@ dist/
 # Logs
 *.log
 
-# Metadatos de WSL/Windows
-*.Zone.Identifier
+# Metadatos de WSL/Windows (el separador real es ':', no '.')
+*Zone.Identifier

@@ -28,13 +28,13 @@ El nodo publica una **señal de salud** con su marca de tiempo; el backend la de
 
 | Capa | Tecnología | Decisión |
 |---|---|---|
-| Nodo de borde | Node.js + `mqtt` (simulador para el esqueleto; RPi 3B en campo) | `ADR-0001` |
+| Nodo de borde | Node 20 + TypeScript (`tsx`) + `mqtt` (simulador para el esqueleto; RPi 3B en campo) | `ADR-0001` |
 | Transporte | Eclipse Mosquitto 2.0 (MQTT, QoS 1) | `ADR-0003` |
-| Backend | Node 20 + Fastify 5 + MQTT, estructura hexagonal | `ADR-0003` |
+| Backend | Node 20 + TypeScript (`tsx`) + Fastify 5 + MQTT, estructura hexagonal | `ADR-0003` |
 | Base de datos | MongoDB 7.0 (driver nativo vía `@fastify/mongodb`, sin ORM) | `ADR-0004` |
 | Frontend | React 19 + Vite + TypeScript | `ADR-0002` |
 | Orquestación | Docker Compose v2 (modo desarrollo con hot-reload) | `ADR-0005` |
-| Convenciones | TypeScript/JS, nombres y estructura por capas | `ADR-0010` |
+| Convenciones | TypeScript (backend, frontend y edge-node), nombres y estructura por capas | `ADR-0010` |
 
 ## Requisitos
 
@@ -104,23 +104,33 @@ Cuando la RPi publique de verdad, apaga el simulador: `docker compose stop edge-
 ├── .env.example                 # plantilla de variables (el .env real no se versiona)
 ├── infra/
 │   ├── mosquitto/mosquitto.conf # configuración del broker MQTT
-│   └── mongo/init-mongo.js      # colecciones e índices (idempotencia + señales)
+│   └── mongo/init-mongo.js      # colecciones e índices (idempotencia + telemetría cruda)
 ├── edge-node/                   # simulador del nodo de borde (publicador MQTT)
-│   └── src/edge-publisher.js
+│   ├── tsconfig.json
+│   └── src/edge-publisher.ts
 ├── backend/                     # Fastify 5 + MQTT + MongoDB (3 capas, ADR-0003)
 │   ├── Dockerfile
+│   ├── tsconfig.json
 │   └── src/
-│       ├── app.js               # composition root: Mongo -> repo -> caso de uso -> rutas + MQTT
-│       ├── config/env.js
-│       ├── core/use-cases/      # TelemetryIngestionService (sin transporte ni BD)
-│       ├── infrastructure/repositories/   # adaptador MongoDB
+│       ├── app.ts               # composition root: Mongo -> repo -> caso de uso -> rutas + MQTT
+│       ├── config/env.ts
+│       ├── core/
+│       │   ├── ports/           # TelemetrySignalRepository (interfaz/puerto)
+│       │   └── use-cases/       # TelemetryIngestionService (sin transporte ni BD)
+│       ├── infrastructure/repositories/   # adaptador MongoDB (implementa el puerto)
 │       └── presentation/
 │           ├── http/routes/     # /api/v1/health, /api/v1/signals
 │           └── mqtt/            # suscriptor de telemetría
 └── frontend/                    # React + Vite + TS
-    ├── Dockerfile.dev
+    ├── Dockerfile
+    ├── tsconfig.json
     ├── vite.config.ts           # proxy /api -> backend
-    └── src/{api.ts, App.tsx, main.tsx, styles.css}
+    └── src/
+        ├── api/index.ts         # único módulo que habla con la API
+        ├── components/          # SystemStatusPanel, WriteSignalForm, SignalsTable
+        ├── App.tsx              # compone los paneles
+        ├── main.tsx
+        └── styles.css
 ```
 
 ### Capas del backend (ADR-0003 / ADR-0010)
