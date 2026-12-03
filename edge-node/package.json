@@ -3,11 +3,18 @@
   "version": "0.1.0",
   "description": "Simulador del nodo de borde para el Walking Skeleton: publica telemetría por MQTT",
   "type": "module",
-  "main": "src/edge-publisher.js",
+  "main": "src/edge-publisher.ts",
   "scripts": {
-    "start": "node src/edge-publisher.js"
+    "start": "tsx src/edge-publisher.ts",
+    "dev": "tsx watch src/edge-publisher.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "mqtt": "^5.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
   }
 }

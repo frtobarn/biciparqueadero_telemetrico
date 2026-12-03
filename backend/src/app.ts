@@ -5,20 +5,20 @@ import Fastify from 'fastify';
 import fastifyCors from '@fastify/cors';
 import fastifyMongodb from '@fastify/mongodb';
 
-import { env } from './config/env.js';
-import { createTelemetrySignalRepository } from './infrastructure/repositories/telemetry-signal-repository.js';
-import { createTelemetryIngestionService } from './core/use-cases/telemetry-ingestion-service.js';
-import { registerTelemetryRoutes } from './presentation/http/routes/telemetry-routes.js';
-import { startTelemetrySubscriber } from './presentation/mqtt/telemetry-mqtt-handler.js';
+import { env } from './config/env.ts';
+import { createTelemetrySignalRepository } from './infrastructure/repositories/telemetry-signal-repository.ts';
+import { createTelemetryIngestionService } from './core/use-cases/telemetry-ingestion-service.ts';
+import { registerTelemetryRoutes } from './presentation/http/routes/telemetry-routes.ts';
+import { startTelemetrySubscriber } from './presentation/mqtt/telemetry-mqtt-handler.ts';
 
-async function main() {
+async function main(): Promise<void> {
   const app = Fastify({ logger: true });
 
   await app.register(fastifyCors, { origin: true });
   await app.register(fastifyMongodb, { forceClose: true, url: env.MONGO_URI });
 
   // Capa 3 (infraestructura) -> Capa 2 (caso de uso) -> Capa 1 (presentación).
-  const repository = createTelemetrySignalRepository(app.mongo.db);
+  const repository = createTelemetrySignalRepository(app.mongo.db!);
   const ingestionService = createTelemetryIngestionService(repository);
 
   await registerTelemetryRoutes(app, { ingestionService });
@@ -31,7 +31,7 @@ async function main() {
     logger: app.log,
   });
 
-  const closeGracefully = async () => {
+  const closeGracefully = async (): Promise<void> => {
     app.log.info('Cerrando backend...');
     try { mqttClient.end(true); } catch { /* noop */ }
     await app.close();

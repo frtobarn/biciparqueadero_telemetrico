@@ -1,10 +1,45 @@
 // Caso de uso de ingesta de telemetría (capa core, independiente de transporte).
 // Recibe una observación ya validada y la persiste de forma idempotente.
-// No conoce MQTT ni Fastify ni el driver de MongoDB: solo habla con el repositorio.
+// No conoce MQTT ni Fastify ni el driver de MongoDB: solo habla con el puerto.
 
 import { randomUUID } from 'node:crypto';
+import type {
+  TelemetrySignal,
+  TelemetrySignalRepository,
+} from '../ports/telemetry-signal-repository.ts';
 
-export function createTelemetryIngestionService(repository) {
+// Observación ya validada que entra al caso de uso (desde MQTT o HTTP).
+export interface TelemetryObservation {
+  messageId: string;
+  nodeId: string;
+  schemaVersion: number;
+  status: string;
+  uptimeSeconds: number | null;
+  observedAt: Date;
+}
+
+export type IngestionResult = 'ACCEPTED' | 'DUPLICATE' | 'CREATED';
+
+export interface IngestionSummary {
+  result: IngestionResult;
+  messageId: string;
+}
+
+export interface ClearSummary {
+  result: 'CLEARED';
+  deleted: number;
+}
+
+export interface TelemetryIngestionService {
+  accept(observation: TelemetryObservation): Promise<IngestionSummary>;
+  createManualSignal(input: { note?: string }): Promise<IngestionSummary>;
+  listRecentSignals(limit?: number): Promise<TelemetrySignal[]>;
+  clearSignals(): Promise<ClearSummary>;
+}
+
+export function createTelemetryIngestionService(
+  repository: TelemetrySignalRepository,
+): TelemetryIngestionService {
   return {
     // Devuelve 'ACCEPTED' o 'DUPLICATE' (ObservationProcessingSummary simplificado).
     async accept(observation) {

@@ -2,9 +2,35 @@
 // Traduce el payload JSON del edge a una observación y la pasa al caso de uso.
 // El contrato de payload sigue ADR-0003 (schemaVersion, nodeId, messageId, health).
 
-import mqtt from 'mqtt';
+import mqtt, { type MqttClient } from 'mqtt';
+import type { FastifyBaseLogger } from 'fastify';
+import type { TelemetryIngestionService } from '../../core/use-cases/telemetry-ingestion-service.ts';
 
-export function startTelemetrySubscriber({ brokerUrl, topic, ingestionService, logger }) {
+// Contrato del payload publicado por el nodo de borde (subconjunto de ADR-0003).
+interface NodeTelemetryPayload {
+  schemaVersion?: number;
+  nodeId?: string;
+  messageId?: string;
+  timestamp?: string;
+  health?: {
+    status?: string;
+    uptimeSeconds?: number;
+  };
+}
+
+interface TelemetrySubscriberOptions {
+  brokerUrl: string;
+  topic: string;
+  ingestionService: TelemetryIngestionService;
+  logger: FastifyBaseLogger;
+}
+
+export function startTelemetrySubscriber({
+  brokerUrl,
+  topic,
+  ingestionService,
+  logger,
+}: TelemetrySubscriberOptions): MqttClient {
   const client = mqtt.connect(brokerUrl, {
     reconnectPeriod: 2000, // reintentos: tolera que el broker arranque después
     clientId: `bikeguardian-backend-${Math.random().toString(16).slice(2, 8)}`,
@@ -19,12 +45,12 @@ export function startTelemetrySubscriber({ brokerUrl, topic, ingestionService, l
   });
 
   client.on('reconnect', () => logger.warn('[MQTT] Reintentando conexión...'));
-  client.on('error', (err) => logger.error(`[MQTT] Error: ${err.message}`));
+  client.on('error', (err: Error) => logger.error(`[MQTT] Error: ${err.message}`));
 
-  client.on('message', async (receivedTopic, raw) => {
-    let payload;
+  client.on('message', async (receivedTopic: string, raw: Buffer) => {
+    let payload: NodeTelemetryPayload;
     try {
-      payload = JSON.parse(raw.toString());
+      payload = JSON.parse(raw.toString()) as NodeTelemetryPayload;
     } catch {
       logger.warn(`[MQTT] Payload no es JSON válido en ${receivedTopic}`);
       return;
@@ -42,7 +68,7 @@ export function startTelemetrySubscriber({ brokerUrl, topic, ingestionService, l
       nodeId: payload.nodeId,
       schemaVersion: payload.schemaVersion ?? 1,
       status: payload.health?.status ?? 'HEALTHY',
-      uptimeSeconds: payload.health?.uptimeSeconds,
+      uptimeSeconds: payload.health?.uptimeSeconds ?? null,
       observedAt: payload.timestamp ? new Date(payload.timestamp) : new Date(),
     };
 
@@ -50,7 +76,8 @@ export function startTelemetrySubscriber({ brokerUrl, topic, ingestionService, l
       const summary = await ingestionService.accept(observation);
       logger.info(`[MQTT] ${observation.nodeId} ${summary.result} (${summary.messageId})`);
     } catch (err) {
-      logger.error(`[MQTT] Error al procesar mensaje: ${err.message}`);
+      const message = err instanceof Error ? err.message : String(err);
+      logger.error(`[MQTT] Error al procesar mensaje: ${message}`);
     }
   });
 
