@@ -7,6 +7,8 @@ import type {
   TelemetrySignal,
   TelemetrySignalRepository,
 } from '../ports/telemetry-signal-repository.ts';
+import type { ParkingOccupancyPort } from '../ports/parking-occupancy-port.ts';
+import type { ObservationOutcome } from '../domain/observation-outcome.ts';
 
 // Observación ya validada que entra al caso de uso (desde MQTT o HTTP).
 export interface TelemetryObservation {
@@ -18,10 +20,20 @@ export interface TelemetryObservation {
   observedAt: Date;
 }
 
-export type IngestionResult = 'ACCEPTED' | 'DUPLICATE' | 'CREATED';
+export type IngestionResult = 'ACCEPTED' | 'DUPLICATE' | 'REJECTED';
 
 export interface IngestionSummary {
   result: IngestionResult;
+  messageId?: string;
+}
+
+export interface AcceptedObservationSummary {
+  result: 'ACCEPTED' | 'DUPLICATE';
+  messageId: string;
+}
+
+export interface ManualSignalSummary {
+  result: 'CREATED';
   messageId: string;
 }
 
@@ -31,16 +43,103 @@ export interface ClearSummary {
 }
 
 export interface TelemetryIngestionService {
-  accept(observation: TelemetryObservation): Promise<IngestionSummary>;
-  createManualSignal(input: { note?: string }): Promise<IngestionSummary>;
+  ingest(
+    payload: unknown,
+    expectedNodeId?: string
+  ): Promise<IngestionSummary>;
+  accept(observation: TelemetryObservation): Promise<AcceptedObservationSummary>;
+  createManualSignal(input: { note?: string }): Promise<ManualSignalSummary>;
   listRecentSignals(limit?: number): Promise<TelemetrySignal[]>;
   clearSignals(): Promise<ClearSummary>;
 }
 
+interface NodeTelemetryPayload {
+  schemaVersion: 1;
+  nodeId: string;
+  messageId: string;
+  timestamp: string;
+  occupiedCount: number;
+  cameraHealthy: boolean;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isNodeTelemetryPayload(
+  value: unknown,
+  expectedNodeId?: string
+): value is NodeTelemetryPayload {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const timestamp = value.timestamp;
+  const observedAt =
+    typeof timestamp === 'string' ? new Date(timestamp) : null;
+
+  return value.schemaVersion === 1 &&
+    typeof value.nodeId === 'string' &&
+    value.nodeId.trim().length > 0 &&
+    (expectedNodeId === undefined || value.nodeId === expectedNodeId) &&
+    typeof value.messageId === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+      .test(value.messageId) &&
+    typeof timestamp === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(timestamp) &&
+    observedAt !== null &&
+    Number.isFinite(observedAt.getTime()) &&
+    typeof value.occupiedCount === 'number' &&
+    Number.isSafeInteger(value.occupiedCount) &&
+    value.occupiedCount >= 0 &&
+    typeof value.cameraHealthy === 'boolean';
+}
+
 export function createTelemetryIngestionService(
   repository: TelemetrySignalRepository,
+  parkingOccupancyPort?: ParkingOccupancyPort,
 ): TelemetryIngestionService {
   return {
+    async ingest(payload, expectedNodeId) {
+      const messageId =
+        isRecord(payload) && typeof payload.messageId === 'string'
+          ? payload.messageId
+          : undefined;
+      if (!isNodeTelemetryPayload(payload, expectedNodeId)) {
+        return { result: 'REJECTED', messageId };
+      }
+
+      if (parkingOccupancyPort === undefined) {
+        throw new Error('ParkingOccupancyPort no está configurado');
+      }
+
+      const receivedAt = new Date();
+      const isNew = await repository.claim(payload.messageId, receivedAt);
+      if (!isNew) {
+        return { result: 'DUPLICATE', messageId: payload.messageId };
+      }
+
+      const observedAt = new Date(payload.timestamp);
+      const outcome: ObservationOutcome = payload.cameraHealthy
+        ? {
+            kind: 'OCCUPANCY_COUNT',
+            messageId: payload.messageId,
+            nodeId: payload.nodeId,
+            occupiedCount: payload.occupiedCount,
+            observedAt,
+          }
+        : {
+            kind: 'READER_FAULT',
+            messageId: payload.messageId,
+            nodeId: payload.nodeId,
+            errorCode: 'CAMERA_FAULT',
+            observedAt,
+          };
+
+      await parkingOccupancyPort.updateFromObservation(outcome);
+      return { result: 'ACCEPTED', messageId: payload.messageId };
+    },
+
     // Devuelve 'ACCEPTED' o 'DUPLICATE' (ObservationProcessingSummary simplificado).
     async accept(observation) {
       const { messageId, nodeId, observedAt } = observation;

@@ -7,8 +7,14 @@ import fastifyMongodb from '@fastify/mongodb';
 
 import { env } from './config/env.ts';
 import { createTelemetrySignalRepository } from './infrastructure/repositories/telemetry-signal-repository.ts';
+import {
+  MongoBicycleParkingLotRepository,
+  type ParkingLotDocument,
+} from './infrastructure/repositories/MongoBicycleParkingLotRepository.ts';
 import { createTelemetryIngestionService } from './core/use-cases/telemetry-ingestion-service.ts';
+import { ParkingAvailabilityService } from './core/use-cases/parking-availability-service.ts';
 import { registerTelemetryRoutes } from './presentation/http/routes/telemetry-routes.ts';
+import { registerParkingRoutes } from './presentation/http/routes/parking-routes.ts';
 import { startTelemetrySubscriber } from './presentation/mqtt/telemetry-mqtt-handler.ts';
 
 async function main(): Promise<void> {
@@ -18,10 +24,20 @@ async function main(): Promise<void> {
   await app.register(fastifyMongodb, { forceClose: true, url: env.MONGO_URI });
 
   // Capa 3 (infraestructura) -> Capa 2 (caso de uso) -> Capa 1 (presentación).
-  const repository = createTelemetrySignalRepository(app.mongo.db!);
-  const ingestionService = createTelemetryIngestionService(repository);
+  const db = app.mongo.db!;
+  const telemetryRepository = createTelemetrySignalRepository(db);
+  const parkingLotRepository = new MongoBicycleParkingLotRepository(
+    db.collection<ParkingLotDocument>('bicycle_parking_lots'),
+  );
+  const parkingAvailabilityService =
+    new ParkingAvailabilityService(parkingLotRepository);
+  const ingestionService = createTelemetryIngestionService(
+    telemetryRepository,
+    parkingAvailabilityService,
+  );
 
   await registerTelemetryRoutes(app, { ingestionService });
+  await registerParkingRoutes(app, { parkingLotRepository });
 
   // Suscriptor MQTT: ingesta de telemetría desde el broker (edge/RPi).
   const mqttClient = startTelemetrySubscriber({
