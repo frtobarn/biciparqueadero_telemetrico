@@ -12,9 +12,11 @@ function lotStatus(lot: ParkingLotView): string {
     case 'FULL':
       return 'Lleno (100%)';
     case 'READ_ERROR':
-      return 'Sincronizacion interrumpida / Estado por confirmar';
+      return 'Sincronización interrumpida / Estado por confirmar';
     case 'DISABLED':
       return 'Deshabilitado';
+    default:
+      return 'Estado desconocido';
   }
 }
 
@@ -85,7 +87,7 @@ export function ParkingAvailabilityView() {
                 <p>{lotStatus(lot)}</p>
                 <p>Cupos: {lot.availableSpots} / {lot.maxCapacity}</p>
                 {lot.availabilityStatus === 'READ_ERROR' && (
-                  <p>Ultima actualizacion valida: {new Date(lot.lastUpdatedAt).toLocaleString()}</p>
+                  <p>Última actualización válida: {new Date(lot.lastUpdatedAt).toLocaleString()}</p>
                 )}
               </article>
             ))}
