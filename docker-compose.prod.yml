@@ -11,14 +11,14 @@ services:
     command: npm start
     environment:
       NODE_ENV: production
-    volumes: []
+    volumes: !reset []
 
   frontend:
     # Sirve el build estático con vite preview (sin hot-reload).
     command: sh -c "npm run build && npm run preview -- --host 0.0.0.0 --port 5173"
     environment:
       NODE_ENV: production
-    volumes: []
+    volumes: !reset []
 
   edge-node:
     # En el server el simulador queda disponible, pero puedes apagarlo con:
