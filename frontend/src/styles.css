@@ -26,6 +26,62 @@ h1 { font-size: 1.6rem; }
 
 .error { color: #c0392b; }
 
+.parking-map-heading { margin-bottom: 0.5rem; }
+
+.parking-map {
+  position: relative;
+  height: min(58vh, 480px);
+  min-height: 300px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border: 1px solid #d9deea;
+  border-radius: 10px;
+  background: #e9edf3;
+}
+
+.parking-map__marker {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: #2e8b57;
+  box-shadow: 0 2px 8px #0004;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transform: rotate(-45deg);
+}
+
+.parking-map__marker span { transform: rotate(45deg); }
+.parking-map__marker--full { background: #c0392b; }
+.parking-map__marker--read_error,
+.parking-map__marker--disabled { background: #d68910; }
+.parking-map__marker:focus-visible { outline: 3px solid #1a1a2e; outline-offset: 3px; }
+
+.parking-map__popup {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 260px;
+  color: #1a1a2e;
+  font-size: 0.85rem;
+}
+
+.parking-map__popup strong { font-size: 0.95rem; }
+
+.parking-map__empty {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+}
+
 table { width: 100%; border-collapse: collapse; }
 
 th, td {

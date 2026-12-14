@@ -4,6 +4,7 @@ import {
   type AvailabilityMapView,
   type ParkingLotView,
 } from '../api/parking.ts';
+import { ParkingMap } from './ParkingMap.tsx';
 
 function lotStatus(lot: ParkingLotView): string {
   switch (lot.availabilityStatus) {
@@ -63,18 +64,8 @@ export function ParkingAvailabilityView() {
             <strong>{availability.count}</strong> lote{availability.count === 1 ? '' : 's'} encontrado{availability.count === 1 ? '' : 's'}
           </p>
 
-          <div aria-label="Mapa de disponibilidad" style={{ border: '1px solid #d9deea', borderRadius: '10px', padding: '1rem', marginBottom: '1rem' }}>
-            <strong>Mapa</strong>
-            {availability.lots.map((lot) => (
-              <span
-                key={`map-${lot.lotId}`}
-                title={`${lot.name}: ${lotStatus(lot)} (${lot.location.latitude}, ${lot.location.longitude})`}
-                style={{ display: 'inline-block', margin: '0.5rem', padding: '0.5rem', border: '1px solid #cdd3e0', borderRadius: '8px' }}
-              >
-                {lot.name} · {lot.location.latitude.toFixed(5)}, {lot.location.longitude.toFixed(5)}
-              </span>
-            ))}
-          </div>
+          <h2 className="parking-map-heading">Mapa</h2>
+          <ParkingMap lots={availability.lots} />
 
           <div>
             {availability.lots.map((lot) => (
@@ -87,7 +78,7 @@ export function ParkingAvailabilityView() {
                 <p>{lotStatus(lot)}</p>
                 <p>Cupos: {lot.availableSpots} / {lot.maxCapacity}</p>
                 {lot.availabilityStatus === 'READ_ERROR' && (
-                  <p>Última actualización válida: {new Date(lot.lastUpdatedAt).toLocaleString()}</p>
+                  <p>Última actualización válida: {new Date(lot.lastUpdatedAt).toLocaleString('es-CO')}</p>
                 )}
               </article>
             ))}
