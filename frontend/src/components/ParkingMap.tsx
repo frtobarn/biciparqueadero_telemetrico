@@ -1,11 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import Map, { Marker, NavigationControl, Popup, type MapRef } from 'react-map-gl/maplibre';
+import type { StyleSpecification } from 'maplibre-gl';
 import type { ParkingLotView } from '../api/parking.ts';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 interface ParkingMapProps {
   lots: ParkingLotView[];
 }
+
+const cartoStyle = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+const openStreetMapStyle: StyleSpecification = {
+  version: 8,
+  sources: {
+    'openstreetmap': {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '&copy; OpenStreetMap contributors',
+      maxzoom: 19,
+    },
+  },
+  layers: [
+    {
+      id: 'openstreetmap',
+      type: 'raster',
+      source: 'openstreetmap',
+    },
+  ],
+};
 
 function statusLabel(lot: ParkingLotView): string {
   switch (lot.availabilityStatus) {
@@ -27,6 +49,7 @@ function formatUpdatedAt(value: string): string {
 export function ParkingMap({ lots }: ParkingMapProps) {
   const [selectedLotId, setSelectedLotId] = useState<string | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapStyle, setMapStyle] = useState<string | StyleSpecification>(cartoStyle);
   const mapRef = useRef<MapRef>(null);
   const selectedLot = lots.find((lot) => lot.lotId === selectedLotId);
   const locationKey = lots
@@ -56,8 +79,11 @@ export function ParkingMap({ lots }: ParkingMapProps) {
       <Map
         ref={mapRef}
         onLoad={() => setMapLoaded(true)}
+        onError={() => setMapStyle((currentStyle) =>
+          currentStyle === cartoStyle ? openStreetMapStyle : currentStyle
+        )}
         initialViewState={{ ...center, zoom: 16 }}
-        mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
+        mapStyle={mapStyle}
         reuseMaps
       >
         <NavigationControl position="top-right" />

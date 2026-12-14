@@ -113,6 +113,79 @@ docker compose exec -T mongodb mongosh --quiet bike_guardian \
 En el servidor ejecuta el compose con el override de producción:
 
 ```bash
+
+## Diagnóstico del mapa vacío en GCP
+
+El frontend y la API pueden funcionar aunque el basemap no se muestre. En ese
+caso el navegador no puede cargar el estilo o los tiles externos de MapLibre.
+
+Desde el servidor prueba la salida HTTPS de los proveedores:
+
+```bash
+curl -I https://basemaps.cartocdn.com/gl/positron-gl-style/style.json
+curl -I https://tile.openstreetmap.org/16/31216/23815.png
+```
+
+Ambos proveedores deben devolver una respuesta HTTP exitosa.
+
+Desde el navegador abre las herramientas de desarrollador con `F12` y revisa:
+
+1. La pestaña **Network** para errores `401`, `403`, `429`, `ERR_CERT_AUTHORITY_INVALID`
+   o errores de DNS/TLS.
+2. La pestaña **Console** para errores de carga del estilo, los tiles o WebGL.
+3. Selecciona `Mapa` y confirma que se reciben las respuestas de
+   `/api/v1/parking-lots`.
+
+El mapa conserva un respaldo con los tiles raster de OpenStreetMap. Si CARTO
+continúa fallando, actualiza la imagen del frontend y recrea el contenedor:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --force-recreate frontend
+```bash
+
+## Crear y enviar una rama de corrección
+
+Cuando el arreglo todavía no existe en GitHub, crea una rama local y realiza
+el commit:
+
+```bash
+git checkout -b fix/docker-compose-prod
+git add docker-compose.prod.yml
+git commit -m "added production configs"
+```
+
+La primera publicación debe incluir el nombre completo de la rama:
+
+```bash
+git push -u origin fix/docker-compose-prod
+```
+
+No es necesario ejecutar `git pull origin fix/docker-compose-prod` antes del
+primer push: la rama remota todavía no existe.
+
+No omitas el sufijo `-prod` al escribir el nombre de la rama. Estas formas son
+diferentes:
+
+```text
+Correcto: fix/docker-compose-prod
+Incorrecto: fix/docker-compose-pro
+```
+
+Después del primer push, Git ya conoce la relación entre las ramas local y
+remota, así que los siguientes comandos pueden ser:
+
+```bash
+git pull
+git push
+```
+
+Para enviar además los cambios de esta guía:
+
+```bash
+git add docs/arranque-despues-del-pull.md
+git commit -m "document production startup and branch workflow"
+git push
+```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
 ```
