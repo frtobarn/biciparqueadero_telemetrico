@@ -24,7 +24,7 @@ export class ParkingAvailabilityError extends Error {
 }
 
 const mockAvailability: AvailabilityMapView = {
-  count: 3,
+  count: 2,
   lots: [
     {
       lotId: 'lot_401_ingenieria',
@@ -43,15 +43,6 @@ const mockAvailability: AvailabilityMapView = {
       availabilityStatus: 'FULL',
       location: { latitude: 4.63801, longitude: -74.08410 },
       lastUpdatedAt: '2026-12-13T18:14:10.000Z',
-    },
-    {
-      lotId: 'lot_503_artes',
-      name: 'Biciparqueadero Edificio 503 - Artes',
-      maxCapacity: 20,
-      availableSpots: 4,
-      availabilityStatus: 'READ_ERROR',
-      location: { latitude: 4.63920, longitude: -74.08530 },
-      lastUpdatedAt: '2026-12-13T18:10:00.000Z',
     },
   ],
 };
@@ -111,11 +102,11 @@ export async function fetchParkingLots(): Promise<AvailabilityMapView> {
   try {
     body = await response.json();
   } catch {
-    throw new ParkingAvailabilityError('La respuesta de disponibilidad no es JSON valido.');
+    throw new ParkingAvailabilityError('La respuesta de disponibilidad no es JSON válido.');
   }
 
   if (!isAvailabilityMapView(body)) {
-    throw new ParkingAvailabilityError('La respuesta de disponibilidad tiene un formato invalido.');
+    throw new ParkingAvailabilityError('La respuesta de disponibilidad tiene un formato inválido.');
   }
 
   return body;

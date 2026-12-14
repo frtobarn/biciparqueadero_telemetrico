@@ -12,8 +12,7 @@
 // La imagen oficial de MongoDB utiliza "test" como base de
 // inicialización predeterminada. BikeGuardian requiere
 // explícitamente la base bike_guardian.
-//const dbName = process.env.MONGO_INITDB_DATABASE || 'bike_guardian';
-const dbName = 'bike_guardian';
+const dbName = process.env.MONGO_INITDB_DATABASE || 'bike_guardian';
 const database = db.getSiblingDB(dbName);
 
 // Idempotencia de mensajes MQTT (QoS 1 puede reentregar duplicados).
@@ -99,7 +98,7 @@ print('[init-mongo] Parqueaderos, indices y seed verificados.');
 
 //Comprobar T-DB-01
 //Aplicar el script a MongoDB
-//docker compose exec -T mongodb mongosh --quiet bike_guardian infra/mongo/init-mongo.js
+//docker compose exec -T mongodb mongosh --quiet bike_guardian < infra/mongo/init-mongo.js
 
 //Verificar colección e índices
 //docker compose exec mongodb mongosh bike_guardian --eval "db.bicycle_parking_lots.getIndexes()"

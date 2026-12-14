@@ -75,8 +75,11 @@ function isNodeTelemetryPayload(
   }
 
   const timestamp = value.timestamp;
-  const observedAt =
-    typeof timestamp === 'string' ? new Date(timestamp) : null;
+  const isIsoTimestamp =
+    typeof timestamp === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i
+      .test(timestamp);
+  const parsedTimestamp = isIsoTimestamp ? Date.parse(timestamp) : NaN;
 
   return value.schemaVersion === 1 &&
     typeof value.nodeId === 'string' &&
@@ -85,10 +88,8 @@ function isNodeTelemetryPayload(
     typeof value.messageId === 'string' &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
       .test(value.messageId) &&
-    typeof timestamp === 'string' &&
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(timestamp) &&
-    observedAt !== null &&
-    Number.isFinite(observedAt.getTime()) &&
+    isIsoTimestamp &&
+    Number.isFinite(parsedTimestamp) &&
     typeof value.occupiedCount === 'number' &&
     Number.isSafeInteger(value.occupiedCount) &&
     value.occupiedCount >= 0 &&
