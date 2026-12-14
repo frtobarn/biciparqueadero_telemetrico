@@ -5,6 +5,10 @@ import react from '@vitejs/plugin-react';
 // así el frontend y la API comparten origen en desarrollo (sin CORS en el navegador).
 export default defineConfig({
   plugins: [react()],
+  optimizeDeps: {
+    // Vite prebundling breaks MapLibre's worker URL in the dev server.
+    exclude: ['maplibre-gl'],
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,
