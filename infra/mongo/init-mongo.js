@@ -8,7 +8,12 @@
 //    (ADR-0004: "telemetría cruda"; lo que el frontend consulta en el skeleton).
 //    Su migración a una colección Time Series queda como trabajo futuro (ADR-0004).
 
-const dbName = process.env.MONGO_INITDB_DATABASE || 'bike_guardian';
+
+// La imagen oficial de MongoDB utiliza "test" como base de
+// inicialización predeterminada. BikeGuardian requiere
+// explícitamente la base bike_guardian.
+//const dbName = process.env.MONGO_INITDB_DATABASE || 'bike_guardian';
+const dbName = 'bike_guardian';
 const database = db.getSiblingDB(dbName);
 
 // Idempotencia de mensajes MQTT (QoS 1 puede reentregar duplicados).
@@ -30,7 +35,7 @@ database.telemetry_raw.createIndex(
     { name: 'uniq_messageId', unique: true }
 );
 
-print(`[init-mongo] Base '${dbName}' inicializada: colecciones e índices creados.`);
+print(`[init-mongo] Base '${dbName}' inicializada: colecciones e indices creados.`);
 
 //T-DB-01 — Colección bicycle_parking_lots + seed + índices
 if (!database.getCollectionNames().includes('bicycle_parking_lots')) {
@@ -88,13 +93,13 @@ for (const lot of seedLots) {
     );
 }
 
-print('[init-mongo] Parqueaderos, índices y seed verificados.');
+print('[init-mongo] Parqueaderos, indices y seed verificados.');
 
 //T-DB-01 puede o requiere que la máquina ejecute los comandos con docker Desktop ejecutando
 
 //Comprobar T-DB-01
 //Aplicar el script a MongoDB
-//docker compose exec -T mongodb mongosh --quiet bike_guardian < infra/mongo/init-mongo.js
+//docker compose exec -T mongodb mongosh --quiet bike_guardian infra/mongo/init-mongo.js
 
 //Verificar colección e índices
 //docker compose exec mongodb mongosh bike_guardian --eval "db.bicycle_parking_lots.getIndexes()"
