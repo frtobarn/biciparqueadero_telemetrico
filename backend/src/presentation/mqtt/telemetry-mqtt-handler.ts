@@ -1,22 +1,8 @@
-// Handler MQTT: suscriptor del tópico de telemetría (ADR-0003).
-// Traduce el payload JSON del edge a una observación y la pasa al caso de uso.
-// El contrato de payload sigue ADR-0003 (schemaVersion, nodeId, messageId, health).
+// Handler MQTT: suscriptor del tópico de telemetría de ocupación (Contrato 1).
 
 import mqtt, { type MqttClient } from 'mqtt';
 import type { FastifyBaseLogger } from 'fastify';
 import type { TelemetryIngestionService } from '../../core/use-cases/telemetry-ingestion-service.ts';
-
-// Contrato del payload publicado por el nodo de borde (subconjunto de ADR-0003).
-interface NodeTelemetryPayload {
-  schemaVersion?: number;
-  nodeId?: string;
-  messageId?: string;
-  timestamp?: string;
-  health?: {
-    status?: string;
-    uptimeSeconds?: number;
-  };
-}
 
 interface TelemetrySubscriberOptions {
   brokerUrl: string;
@@ -48,33 +34,27 @@ export function startTelemetrySubscriber({
   client.on('error', (err: Error) => logger.error(`[MQTT] Error: ${err.message}`));
 
   client.on('message', async (receivedTopic: string, raw: Buffer) => {
-    let payload: NodeTelemetryPayload;
+    let payload: unknown;
     try {
-      payload = JSON.parse(raw.toString()) as NodeTelemetryPayload;
+      payload = JSON.parse(raw.toString()) as unknown;
     } catch {
       logger.warn(`[MQTT] Payload no es JSON válido en ${receivedTopic}`);
       return;
     }
 
-    // Validación mínima del contrato (el diseño usa esquemas JSON de Fastify;
-    // para el esqueleto basta comprobar los campos de idempotencia e identidad).
-    if (!payload.messageId || !payload.nodeId) {
-      logger.warn('[MQTT] Payload sin messageId/nodeId, se ignora');
+    const topicMatch =
+      /^bikeguardian\/v1\/nodes\/([^/]+)\/telemetry$/.exec(receivedTopic);
+    if (topicMatch === null) {
+      logger.warn(`[MQTT] Tópico de telemetría inválido: ${receivedTopic}`);
       return;
     }
 
-    const observation = {
-      messageId: payload.messageId,
-      nodeId: payload.nodeId,
-      schemaVersion: payload.schemaVersion ?? 1,
-      status: payload.health?.status ?? 'HEALTHY',
-      uptimeSeconds: payload.health?.uptimeSeconds ?? null,
-      observedAt: payload.timestamp ? new Date(payload.timestamp) : new Date(),
-    };
-
     try {
-      const summary = await ingestionService.accept(observation);
-      logger.info(`[MQTT] ${observation.nodeId} ${summary.result} (${summary.messageId})`);
+      const summary = await ingestionService.ingest(payload, topicMatch[1]);
+      logger.info(
+        `[MQTT] ${summary.result}` +
+        (summary.messageId ? ` (${summary.messageId})` : '')
+      );
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       logger.error(`[MQTT] Error al procesar mensaje: ${message}`);

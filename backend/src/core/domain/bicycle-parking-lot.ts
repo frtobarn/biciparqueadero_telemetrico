@@ -64,4 +64,26 @@ export class BicycleParkingLot implements BicycleParkingLotState {
   isFull(): boolean {
     return this.currentOccupied >= this.maxCapacity;
   }
+
+  applyOccupancy(occupiedCount: number, observedAt: Date): void {
+    if (!Number.isSafeInteger(occupiedCount) || occupiedCount < 0) {
+      throw new Error('Ocupación inválida');
+    }
+    if (!(observedAt instanceof Date) || !Number.isFinite(observedAt.getTime())) {
+      throw new Error('observedAt inválido');
+    }
+
+    this.currentOccupied = occupiedCount;
+    this.availabilityStatus = this.isFull() ? 'FULL' : 'AVAILABLE';
+    this.lastUpdatedAt = new Date(observedAt);
+  }
+
+  markNodeFault(observedAt: Date): void {
+    if (!(observedAt instanceof Date) || !Number.isFinite(observedAt.getTime())) {
+      throw new Error('observedAt inválido');
+    }
+
+    this.availabilityStatus = 'READ_ERROR';
+    // Keep lastUpdatedAt as the last successful occupancy observation.
+  }
 }
