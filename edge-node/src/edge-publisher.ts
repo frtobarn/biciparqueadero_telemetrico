@@ -1,24 +1,10 @@
 // Simulador del Nodo de Borde (Raspberry Pi) para el Walking Skeleton.
-// Publica periódicamente una señal de salud por MQTT (QoS 1) siguiendo el
-// contrato de ADR-0003 y el tópico de ADR-0010:
+// Publica periódicamente ocupación por MQTT (QoS 1) siguiendo el contrato:
 //   bikeguardian/v1/nodes/{nodeId}/telemetry
 //
 // En la demo real, este mismo payload lo publica la RPi a través del túnel SSH.
-import { randomUUID } from 'node:crypto';
 import mqtt, { type MqttClient } from 'mqtt';
-
-interface NodeHealth {
-  status: 'HEALTHY';
-  uptimeSeconds: number;
-}
-
-interface NodeTelemetryPayload {
-  schemaVersion: 1;
-  nodeId: string;
-  timestamp: string;
-  messageId: string;
-  health: NodeHealth;
-}
+import { createOccupancySimulator } from './occupancy-simulator';
 
 const BROKER_URL =
     process.env.MQTT_BROKER_URL || 'mqtt://mosquitto:1883';
@@ -26,13 +12,31 @@ const BROKER_URL =
 const NODE_ID =
     process.env.NODE_ID || 'node_ing_401';
 
+const MAX_CAPACITY_BY_NODE_ID: Readonly<Record<string, number>> = {
+  node_ing_401: 50,
+  node_ciencias_453: 30
+};
+
+const defaultMaxCapacity = MAX_CAPACITY_BY_NODE_ID[NODE_ID];
+
+if (defaultMaxCapacity === undefined) {
+  throw new Error(`NODE_ID is not assigned to a seeded parking lot: ${NODE_ID}`);
+}
+
+const MAX_CAPACITY = Number(
+    process.env.MAX_CAPACITY || defaultMaxCapacity
+);
+
 const INTERVAL_MS =
     Number(process.env.PUBLISH_INTERVAL_MS || 5000);
 
 const TOPIC =
     `bikeguardian/v1/nodes/${NODE_ID}/telemetry`;
 
-const startedAt = Date.now();
+const occupancySimulator = createOccupancySimulator({
+  nodeId: NODE_ID,
+  maxCapacity: MAX_CAPACITY
+});
 
 const client: MqttClient = mqtt.connect(BROKER_URL, {
   reconnectPeriod: 2000,
@@ -59,18 +63,7 @@ client.on('error', (err: Error) => {
 });
 
 function publish(): void {
-  const payload: NodeTelemetryPayload = {
-    schemaVersion: 1,
-    nodeId: NODE_ID,
-    timestamp: new Date().toISOString(),
-    messageId: randomUUID(),
-    health: {
-      status: 'HEALTHY',
-      uptimeSeconds: Math.round(
-          (Date.now() - startedAt) / 1000
-      )
-    }
-  };
+  const payload = occupancySimulator.nextObservation();
 
   client.publish(
       TOPIC,
@@ -83,7 +76,9 @@ function publish(): void {
           );
         } else {
           console.log(
-              `[edge-sim] Publicada señal ${payload.messageId}`
+              `[edge-sim] Publicada ocupación ${payload.occupiedCount}/` +
+              `${MAX_CAPACITY} (cameraHealthy=${payload.cameraHealthy}) ` +
+              `${payload.messageId}`
           );
         }
       }
@@ -105,10 +100,12 @@ Antes de:
  2. Reconstruir Simulador: docker compose up -d --build edge-node
  3. Verificar publicaciones de MQTT: docker compose logs --tail=12 edge-node
     Salida esperada:
-[edge-sim] Publicada señal 5af1...
-[edge-sim] Publicada señal 8c31...
+[edge-sim] Publicada ocupación 1/50 (cameraHealthy=true) <uuid>
+[edge-sim] Publicada ocupación 50/50 (cameraHealthy=true) <uuid>
+[edge-sim] Publicada ocupación 50/50 (cameraHealthy=true) <mismo-uuid>
+[edge-sim] Publicada ocupación 1/50 (cameraHealthy=false) <uuid>
  4. Validar Typescript dentro del contenedor: docker compose exec -T edge-node npm run typecheck
 Salida esperada:  > bike-guardian-edge-sim@0.1.0 typecheck
                   > tsc --noEmit
- 5. Verificar que el backend continúe recibiendo las publicaciones: Invoke-RestMethod "http://localhost:3000/api/v1/signals?limit=2"
+ 5. Verificar cupos: curl http://localhost:6000/api/v1/parking-lots
  **/
